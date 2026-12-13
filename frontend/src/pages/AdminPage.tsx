@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import type { Request, ShowEvent } from '../api'
 import { errorText, money, showDate } from '../api'
-import { CollectionStatus, ErrorMessage, Modal, Notice, useCollection } from '../ui'
+import { CollectionStatus, ErrorMessage, Modal, Notice } from '../ui'
+import { useCollection, useNow } from '../hooks'
 
 function localInput(value: string) {
   const date = new Date(value)
@@ -9,6 +10,7 @@ function localInput(value: string) {
 }
 
 export function AdminPage({ request }: { request: Request }) {
+  const now = useNow()
   const collection = useCollection<ShowEvent>('/api/events/manage', request)
   const [editing, setEditing] = useState<ShowEvent | null>(null)
   const [action, setAction] = useState<{ kind: 'seats' | 'delete'; event: ShowEvent } | null>(null)
@@ -67,7 +69,7 @@ export function AdminPage({ request }: { request: Request }) {
         <CollectionStatus {...collection} label="inventory" retry={collection.reload} />
         {!collection.loading && !collection.error && collection.items.length === 0 && <div className="empty-state"><h3>Your stage is ready.</h3><p>Create your first event to get started.</p></div>}
         {!collection.loading && !collection.error && collection.items.map(event => <article className="inventory-card" key={event.id}>
-          <div><p className="event-code">{event.event_code} · #{event.id}</p><h3>{event.name}</h3><p className="muted">{event.venue} · {event.category}</p><p>{showDate(event.date_time)}</p><p><strong>{money(event.ticket_price)}</strong> · {event.available_seats} available seats {new Date(event.date_time).getTime() <= Date.now() && <span className="status-chip">Past event</span>}</p></div>
+          <div><p className="event-code">{event.event_code} · #{event.id}</p><h3>{event.name}</h3><p className="muted">{event.venue} · {event.category}</p><p>{showDate(event.date_time)}</p><p><strong>{money(event.ticket_price)}</strong> · {event.available_seats} available seats {new Date(event.date_time).getTime() <= now && <span className="status-chip">Past event</span>}</p></div>
           <div className="inventory-actions"><button className="outline-button" disabled={busy} aria-label={`Edit ${event.name}`} onClick={() => { setEditing(event); setError(''); setNotice(''); formRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' }) }}>Edit</button>
             <button className="outline-button" disabled={busy} aria-label={`Add seats to ${event.name}`} onClick={() => { setAction({ kind: 'seats', event }); setSeats('50'); setError('') }}>Add seats</button>
             <button className="text-button danger" disabled={busy} aria-label={`Delete ${event.name}`} onClick={() => { setAction({ kind: 'delete', event }); setError('') }}>Delete</button></div>

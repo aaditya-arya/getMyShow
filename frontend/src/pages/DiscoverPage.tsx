@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import type { Request, ShowEvent } from '../api'
 import { errorText, money, showDate } from '../api'
-import { CollectionStatus, ErrorMessage, Modal, Notice, useCollection } from '../ui'
+import { CollectionStatus, ErrorMessage, Modal, Notice } from '../ui'
+import { useCollection, useNow } from '../hooks'
 
 export function DiscoverPage({ request }: { request: Request }) {
+  const now = useNow()
   const [query, setQuery] = useState('')
   const collection = useCollection<ShowEvent>(query ? `/api/events/search?${query}` : '/api/events', request)
   const [selected, setSelected] = useState<ShowEvent | null>(null)
@@ -49,7 +51,7 @@ export function DiscoverPage({ request }: { request: Request }) {
     {!collection.loading && !collection.error && collection.items.length === 0 && <div className="empty-state"><h3>No events found.</h3><p>Try another search, or check back for something new.</p></div>}
     <div className="event-grid">
       {!collection.loading && !collection.error && collection.items.map(event => {
-        const past = new Date(event.date_time).getTime() <= Date.now()
+        const past = new Date(event.date_time).getTime() <= now
         return <article className="event-card" key={event.id}>
           <div className="event-image"><img src={event.category.toLowerCase() === 'concert' ? '/images/stage-concert.png' : '/images/stage-conference.png'} alt="" /><span className="category-chip">{event.category}</span></div>
           <div className="event-card-body"><p className="event-code">{event.event_code}</p><h3>{event.name}</h3><p className="muted">{event.venue}</p><p>{showDate(event.date_time)}</p>

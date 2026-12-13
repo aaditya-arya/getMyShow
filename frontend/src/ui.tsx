@@ -1,23 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
-import { errorText } from './api'
-import type { Request } from './api'
-
-export function useCollection<T>(path: string, request: Request) {
-  const [items, setItems] = useState<T[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [version, setVersion] = useState(0)
-  useEffect(() => {
-    let active = true
-    setLoading(true); setError('')
-    request<T[]>(path).then(data => { if (active) setItems(data) })
-      .catch(reason => { if (active) setError(errorText(reason)) })
-      .finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
-  }, [path, request, version])
-  return { items, loading, error, reload: () => setVersion(v => v + 1) }
-}
 
 export function ErrorMessage({ message }: { message: string }) {
   return message ? <p className="error-message" role="alert">{message}</p> : null

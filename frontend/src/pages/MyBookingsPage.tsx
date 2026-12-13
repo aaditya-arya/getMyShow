@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import type { Booking, Request } from '../api'
 import { errorText, money, showDate } from '../api'
-import { CollectionStatus, ErrorMessage, Modal, Notice, useCollection } from '../ui'
+import { CollectionStatus, ErrorMessage, Modal, Notice } from '../ui'
+import { useCollection, useNow } from '../hooks'
 
 export function MyBookingsPage({ request }: { request: Request }) {
+  const now = useNow()
   const collection = useCollection<Booking>('/api/bookings/me', request)
   const [selected, setSelected] = useState<Booking | null>(null)
   const [busy, setBusy] = useState(false)
@@ -23,7 +25,7 @@ export function MyBookingsPage({ request }: { request: Request }) {
     <Notice message={notice} /><CollectionStatus {...collection} label="bookings" retry={collection.reload} />
     {!collection.loading && !collection.error && collection.items.length === 0 && <div className="empty-state"><h2>Your next story is waiting.</h2><p>Explore events and book something to look forward to.</p></div>}
     <div className="bookings-list">{!collection.loading && !collection.error && collection.items.map(booking => {
-      const started = new Date(booking.event.date_time).getTime() <= Date.now()
+      const started = new Date(booking.event.date_time).getTime() <= now
       return <article className="booking-card" key={booking.id}>
         <div className="booking-date"><strong>{new Date(booking.event.date_time).toLocaleDateString('en-IN', { day: '2-digit', timeZone: 'Asia/Kolkata' })}</strong><span>{new Date(booking.event.date_time).toLocaleDateString('en-IN', { month: 'short', timeZone: 'Asia/Kolkata' })}</span></div>
         <div className="booking-details"><span className={`status-chip ${booking.status}`}>{booking.status}</span><h2>{booking.event.name}</h2><p>{booking.event.venue} · {showDate(booking.event.date_time)}</p><p className="muted">Booking #{booking.id} · {booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'} · Booked {showDate(booking.booked_at)}</p></div>
