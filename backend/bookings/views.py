@@ -6,6 +6,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from events.models import Event
+from events.serializers import MAX_SEATS
 from .models import Booking
 from .serializers import BookingSerializer, BookTicketsSerializer
 
@@ -35,3 +36,25 @@ class MyBookingsView(generics.ListAPIView):
 
     def get_queryset(self):
         return Booking.objects.filter(user=self.request.user).select_related("event")
+
+
+class CancelBookingView(APIView):
+    @transaction.atomic
+    def post(self, request, pk):
+        owned = get_object_or_404(Booking, pk=pk, user=request.user)
+        # Inventory operations always lock the event first, then the booking.
+        event = get_object_or_404(Event.objects.select_for_update(), pk=owned.event_id)
+        booking = get_object_or_404(Booking.objects.select_for_update(), pk=pk, user=request.user)
+        if booking.status != Booking.Status.CONFIRMED:
+            raise serializers.ValidationError({"booking": "This booking is already cancelled."})
+        if event.date_time <= timezone.now():
+            raise serializers.ValidationError({"event": "Cancellation is only allowed before the event starts."})
+        total_seats = event.available_seats + booking.tickets
+        if total_seats > MAX_SEATS:
+            raise serializers.ValidationError({"seats": "Restoring these seats exceeds the supported limit. Contact the administrator."})
+        event.available_seats = total_seats
+        event.save(update_fields=["available_seats"])
+        booking.status = Booking.Status.CANCELLED
+        booking.save(update_fields=["status"])
+        booking.event = event
+        return Response(BookingSerializer(booking).data)
