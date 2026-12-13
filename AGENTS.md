@@ -3,9 +3,11 @@
 ## Scope and approach
 
 - Build a simple event ticket booking system, one module at a time.
-- Implement only the module explicitly requested by the user. The current request authorizes the registration API Green step against the existing 17 tests. Keep those tests unchanged. The frontend registration page, login and other modules remain separate later steps.
+- Implement only the module explicitly requested by the user. Registration is implemented. The current request is login/JWT tests only: define the expected behaviour, demonstrate Red failures, push, and stop before adding login views, routes or authentication settings. Frontend forms and other modules remain separate later steps.
 - All user-facing page text must be English. The future registration page must match the purple/lavender site aesthetic and contain only full name, email, password and confirm password; do not copy the reference image's non-English text or social-login options.
 - Registration must enforce unique email addresses (including case variants), validate the four inputs, use Django's password hashing, and create normal customers. Public callers cannot grant themselves staff/superuser/admin privileges.
+- Planned login contract: `POST /api/auth/login` takes email/password; success returns `access` (a signed JWT) and `user` with ID, full name, email and role. Email lookup is case-insensitive. Missing/empty inputs return 400. Wrong credentials, unknown emails and inactive users return the same generic 401 error. JWT requests use `Authorization: Bearer <access>`.
+- Permissions use the database user: `is_staff=True` means admin, otherwise customer. A customer receives 403 for an admin-only action; an absent, invalid or expired token receives 401. Test-only protected views must not become application endpoints.
 - Use Django + Django REST Framework, PostgreSQL, pytest, React, TypeScript, Vite and Tailwind.
 - Use the existing local PostgreSQL server at localhost:5432 and development database `event_booking`. Do not add Docker; the user explicitly chose a local PostgreSQL installation.
 - pytest must use the separate database `test_event_booking`, created and migrated by pytest-django. Do not point tests at `event_booking`.
@@ -29,6 +31,7 @@
 
 - Remote: `https://github.com/aaditya-arya/getMyShow.git`.
 - Use frequent descriptive commits. A request to push includes checking the diff and preserving TDD commits before pushing. Never force-push without explicit authorization.
+- The user explicitly requested continuous pushes: push completed development commits, including intentional Red review stops, unless the user says otherwise. Preserve Red/Green history and Codex attribution on every assisted commit.
 - Every AI-assisted commit, including setup, tests, debugging and documentation, must explain the AI contribution in its body and end with the real tool's co-author trailer.
 - This assistant is **Codex**. For its assistance, use exactly:
 

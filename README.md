@@ -2,7 +2,7 @@
 
 A simple event ticket booking system for the Incubyte TDD assessment, built one module at a time.
 
-**Current stage: registration API (Green).** All 17 existing registration tests pass without modification. `POST /api/auth/register` now validates the four inputs and creates a normal customer using Django's existing user model and password tools. The frontend registration page has not been added: Register now, Sign in and other action buttons still open availability panels. The future registration page will be purple/lavender, English-only, with full name, email, password and confirm password. Login and other backend modules are not implemented.
+**Current stage: login and token tests (Red).** Registration is implemented and its 17 cases pass. Twenty new cases define the expected email/password login, JWT authentication and customer/admin permissions. Login and JWT authentication have not been implemented or enabled. Frontend forms and other backend modules remain separate later steps; the entry page's buttons still show availability panels.
 
 ## Stack
 
@@ -11,7 +11,7 @@ A simple event ticket booking system for the Incubyte TDD assessment, built one 
 - Backend testing: pytest, pytest-django and pytest-cov.
 - Frontend: React, TypeScript, Vite and Tailwind CSS.
 - Frontend testing: Vitest, React Testing Library, jest-dom, user-event and jsdom; V8 coverage.
-- Authentication: token-based authentication is required by the assessment. JWT will be added during the authentication module.
+- Authentication: Simple JWT is installed for the authentication test fixtures and planned implementation. JWT authentication is not enabled yet.
 
 Python dependencies are pinned in `backend/requirements.txt`; `backend/requirements.in` lists direct dependencies. Frontend versions are locked in `frontend/package-lock.json`.
 
@@ -20,8 +20,8 @@ Python dependencies are pinned in `backend/requirements.txt`; `backend/requireme
 ```text
 backend/
   accounts/         Registration serializer and API view
-  config/           Django configuration; no feature routes yet
-  tests/            Database isolation check and registration API tests
+  config/           Django configuration and registration route
+  tests/            Registration, login, token and database isolation tests
 frontend/
   src/              Entry page, event hero, navigation and interaction tests
   public/images/    Two original AI-generated stage photographs
@@ -148,6 +148,41 @@ To keep this step small, registration reuses Django's existing user table. The f
 
 `accounts/views.py` exposes a public JSON-only create endpoint, registered in `config/urls.py`. It does not log the user in, issue tokens, or implement another module.
 
+## Login and JWT tests: the Red step
+
+The planned endpoint is `POST /api/auth/login` with `email` and `password`. Email lookup is case-insensitive. Successful login returns `200 OK` with an `access` JWT and a `user` object containing `id`, `full_name`, `email` and `role`. Passwords and password hashes must not be returned. Requests to protected APIs use `Authorization: Bearer <access>`.
+
+| Situation | Expected outcome |
+| --- | --- |
+| Correct email/password after registration | 200; receive a valid, signed, unexpired JWT for that user |
+| Email with different letter case | Login succeeds for the same account |
+| Incorrect password | 401; no token |
+| Unregistered email | 401; no token |
+| Missing or empty credentials | 400; errors identify the missing/empty fields (seven cases) |
+| Inactive account | 401; no token |
+| Customer logs in | Response role is `customer`; token permits normal protected access but not admin-only access |
+| Administrator logs in | Response role is `admin`; token permits admin-only access |
+| No token on a protected API | 401 |
+| Valid token on a protected API | 200; request identifies the correct database user |
+| Invalid token | 401, covering malformed text and a tampered signature |
+| Expired token | 401, using a signed token with a past expiry; no sleeping or clock manipulation |
+
+Incorrect passwords, unknown emails and inactive accounts all use the same generic error: `Invalid email or password.` Roles and permissions come from Django's database staff flag (`is_staff`), not a role submitted by the caller. Admins do not need to be superusers. Refresh, logout, frontend forms and event logic are outside this step.
+
+`tests/test_login.py` covers login behaviour. `tests/test_token_authentication.py` defines protected and admin-only probe views in a **test-only URL configuration**. These use the project's actual default authentication classes; the tests do not force authentication or mock a JWT backend. Valid, invalid and expired JWTs are test data created using [Simple JWT](https://django-rest-framework-simplejwt.readthedocs.io/en/stable/). Installing the library does not enable authentication. No `/test/...` routes are added to the application.
+
+From the repository root, install the updated dependencies and run the new tests:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+cd backend
+..\.venv\Scripts\python.exe -m pytest tests/test_login.py tests/test_token_authentication.py -v --tb=short
+```
+
+**Expected current result: 20 failed.** The login URL is absent and returns 404. The protected probe views currently use REST Framework's session/basic defaults, which do not accept Bearer JWTs and return 403; the JWT contract expects 200 for valid credentials or 401 for authentication failure. Invalid tokens are already denied by the existing defaults; the Red cases do not imply that they are currently accepted. No login endpoint, token issuing or JWT authentication settings have been implemented.
+
+Registration review: its existing field validation, password validators, password hashing, write-only secrets and explicit customer flags already meet this stage's requirements, so no registration refactor was made. Its generated internal username means login must find the user by email rather than asking visitors for a username. Email uniqueness remains validated by the registration API.
+
 ## Git commits and AI co-authorship
 
 Every AI-assisted commit must describe the assistance and end with the actual tool's attribution. Codex-assisted commits use this exact trailer, with **two empty lines before it**:
@@ -162,6 +197,8 @@ Co-authored-by: Codex <codex@users.noreply.github.com>
 ```
 
 Use `git -c commit.cleanup=verbatim commit -F <message-file>` to preserve the required spacing. The local commit-message hook validates the final trailer and spacing. Git hooks/config are local to each clone, so run the setup commands above after cloning. Codex-specific instructions for future development and pushes are recorded in `AGENTS.md`.
+
+The user has requested that completed commits, including intentional Red stages for review, continue to be pushed. Preserve the separate Red and Green commits and their AI co-authorship; do not squash away the test-first history.
 
 Preserve every assessment conversation using the tool's official, unedited export or a public share link in `prompts/`. Codex CLI documents this command after the current turn finishes:
 
@@ -186,6 +223,8 @@ This is an interactive Codex CLI command, not a PowerShell command. Desktop expo
 **Registration tests:** At my request, Codex wrote the registration tests before implementation, ran them and confirmed that all 17 cases fail because the API URL does not exist. It documented each group and the command to run them. No registration page, endpoint, serializer, user model or migration was added in this Red step. English-only copy and the purple page aesthetic are recorded for the later implementation.
 
 **Registration implementation:** After I requested the Green step, Codex added the registration serializer, public API view and URL using Django's existing user model, password validators and password hashing. All 17 original registration cases pass unchanged. No frontend page, login, token issuing or other backend module was added, and no per-task report was generated.
+
+**Login tests:** Codex reviewed registration without refactoring it, defined the email/password login and customer/admin behaviour, and wrote 20 failing login/JWT cases before implementation. Simple JWT was added to generate signed test tokens; token-authentication tests use protected views that exist only in the test URL configuration. No login view, application URL or JWT settings were added. The registration Green commit was pushed, and continuous pushes are now part of the development agreement.
 
 **Workflow reflection at this stage:** AI helped turn the selected stack and assessment requirements into a repeatable development setup. The infrastructure check verifies Django's existing database behavior; it is not being presented as a feature Red/Green cycle. Feature TDD evidence will come from writing a failing test before each implementation and preserving the subsequent passing implementation in Git. This section will be updated as later modules are built and checked; it does not claim a completed application or a personal review that has not happened.
 
@@ -213,4 +252,4 @@ Use case: photorealistic-natural. Asset type: landscape editorial photograph for
 
 ## Next small step
 
-When requested, write frontend tests for the English-only purple registration page, then connect its four-field form to the implemented registration API. Login/JWT, events, search, booking and cancellation remain separate later steps.
+Review the login/JWT Red cases. Implement the login endpoint and enable JWT authentication only when the user requests the Green step. Frontend registration/login forms, events, search, booking and cancellation remain separate later steps.
