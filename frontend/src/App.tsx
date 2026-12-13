@@ -1,9 +1,21 @@
+import { useState } from 'react'
+import type { Action } from './actions'
+import { ActionDialog } from './components/ActionDialog'
+import { EntryPage } from './components/EntryPage'
+import { EventHero } from './components/EventHero'
+
 function App() {
+  const [action, setAction] = useState<Action | null>(null)
+
   return (
-    <main className="min-h-screen bg-slate-50 p-8 text-slate-900">
-      <h1 className="text-3xl font-semibold">getMyShow</h1>
-      <p className="mt-2">Project setup complete. Features will be built one module at a time.</p>
-    </main>
+    <>
+      <a className="skip-link" href="#events">Skip to events</a>
+      <main>
+        <EntryPage onAction={setAction} />
+        <EventHero onAction={setAction} />
+      </main>
+      <ActionDialog action={action} onClose={() => setAction(null)} />
+    </>
   )
 }
 

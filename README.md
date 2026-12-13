@@ -2,7 +2,7 @@
 
 A simple event ticket booking system for the Incubyte TDD assessment, built one module at a time.
 
-**Current stage: project setup only.** The React page is a placeholder and Django has no product endpoints. Registration, login, events, booking, cancellation and admin controls have not been implemented. No business tests or feature coverage are claimed at this stage.
+**Current stage: entry page and event hero.** The frontend includes the reference-inspired landing experience, two original stage images, animated details, and navigation for all assessment event/booking actions. Register now, Sign in and action buttons open accessible availability panels; they do not create accounts, events or bookings yet. Django has no product endpoints. Backend features will be built separately through TDD.
 
 ## Stack
 
@@ -22,7 +22,8 @@ backend/
   config/           Django configuration; no feature routes yet
   tests/            Database isolation check and upcoming module tests
 frontend/
-  src/              React placeholder and test-runner setup
+  src/              Entry page, event hero, navigation and interaction tests
+  public/images/    Two original AI-generated stage photographs
 prompts/            Location for unedited AI conversation exports
 scripts/            Commit-format validation
 AGENTS.md           Persistent module-by-module TDD and assessment rules
@@ -110,7 +111,7 @@ npm.cmd run lint
 npm.cmd run build
 ```
 
-The initial setup commit had zero tests. A PostgreSQL integration check now verifies the active test database is `test_event_booking` and an ORM write succeeds against migrated tables there. This checks infrastructure, not registration or other product behavior; there are still no business tests. Frontend tests remain empty, so Vitest exits with code 1. Do not describe an empty suite as passing or permanently hide it with `--passWithNoTests`. Coverage will become meaningful as product behavior is added.
+The PostgreSQL integration check verifies the active test database is `test_event_booking` and an ORM write succeeds against migrated tables there. Five frontend interaction tests cover registration/sign-in panels, all nine assessment navigation actions, the ticket badge, and dialog cancellation. Their failing Red commit is preserved before the passing implementation. There are no backend business tests yet; those will precede their feature implementations.
 
 Run meaningful tests during development and share interim results in chat. Do not create a separate report for each task. Generate the final automated test report and application screenshots for submission once the required modules are complete. Generated test reports and coverage output are ignored by Git until the final submission artifact is deliberately added. CI/CD and deployment are optional follow-up work.
 
@@ -147,10 +148,32 @@ This is an interactive Codex CLI command, not a PowerShell command. Desktop expo
 
 **Database follow-up:** After I confirmed my local PostgreSQL installation and database name, Codex removed the Docker setup, configured `event_booking` and the separate `test_event_booking` database, applied Django's built-in migrations, and added an integration check for test database isolation. My existing local credentials remain in the ignored `.env` file.
 
+**Frontend work:** I provided two visual references. Codex wrote failing interaction tests, then built the entry screen and event hero with responsive layouts, floating ticket cards, a rotating pink ticket badge, a mobile navigation menu, and native accessible dialogs. Codex used OpenAI's built-in image generation tool to create the two stage photographs listed below. These are promotional illustrations, not a live event inventory. Per-task reports were removed at my request; the final submission will have an automated test report.
+
 **Workflow reflection at this stage:** AI helped turn the selected stack and assessment requirements into a repeatable development setup. The infrastructure check verifies Django's existing database behavior; it is not being presented as a feature Red/Green cycle. Feature TDD evidence will come from writing a failing test before each implementation and preserving the subsequent passing implementation in Git. This section will be updated as later modules are built and checked; it does not claim a completed application or a personal review that has not happened.
 
 The required conversation exports in `prompts/` must preserve the actual assessment history available at each export, rather than an edited account of it.
 
+## Generated artwork
+
+Both photographs were generated with the built-in OpenAI image generation tool and copied into the project. No third-party event photographs are used. The following are the actual generation prompts, not conversation-history exports.
+
+- Concert: `frontend/public/images/stage-concert.png`
+- Conference: `frontend/public/images/stage-conference.png`
+
+<details>
+<summary>Generation prompts</summary>
+
+**Concert**
+
+Use case: photorealistic-natural. Asset type: landscape editorial photograph for an event ticket booking website, not a website screenshot. A charismatic young Indian female singer performing on stage with a live band at a large indoor concert, handheld microphone naturally held, vivid violet and magenta stage beams, warm amber rim light, atmospheric haze, excited audience silhouettes and raised hands across the lower foreground, candid high-end concert photography, rich natural texture, balanced stage and crowd composition, wide landscape 3:2 framing. No typography, no logos, no watermark, no collage or borders. This will be cropped into a large website photo and event card.
+
+**Conference**
+
+Use case: photorealistic-natural. Asset type: landscape editorial photograph for an event ticket booking website, not a website screenshot. An inspiring Indian speaker on a theatre stage addressing a seated audience at a creative conference, audience backs visible in the foreground, speaker framed clearly near the center on a softly lit stage, warm amber lighting with subtle purple accents, candid documentary photography with realistic faces and fabrics, welcoming thoughtful energy, wide landscape 3:2 framing. No typography, no lettering on screens, no logos, no watermark, no collage or borders. This will be cropped inside a decorative star-shaped website image and a wide crowd banner.
+
+</details>
+
 ## Next small step
 
-**User registration**, starting with a failing backend test for `POST /api/auth/register`, then the smallest passing implementation. Login/JWT follows as a separate step; events, search, booking and cancellation come later. No product features are implemented yet.
+**User registration**, starting with a failing backend test for `POST /api/auth/register`, then the smallest passing implementation and a real registration form. Login/JWT follows as a separate step; events, search, booking and cancellation come later.
