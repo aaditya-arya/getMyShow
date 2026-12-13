@@ -1,0 +1,54 @@
+getMyShow - initial setup verification
+Date: 2026-12-13 (Asia/Kolkata)
+
+Scope: framework and tooling setup only. No product features or business tests.
+This is a setup report, not the final assessment test-suite report.
+
+Environment
+  Python 3.13.7 in the project virtual environment
+  Node.js 24.11.1 and npm 11.6.2
+  Django 5.2.20, pytest 9.2.0, pytest-django 4.14.0
+  Vite 8.4.2, Vitest 5.1.2
+
+Completed checks
+  python -m pip check
+    PASS: No broken requirements found.
+
+  python backend/manage.py check
+    PASS: System check identified no issues (0 silenced).
+    This command does not establish PostgreSQL connectivity.
+
+  python -m compileall -q backend scripts
+    PASS: Python files compile.
+
+  npm run lint (frontend)
+    PASS: oxlint completed without diagnostics.
+
+  npm run build (frontend)
+    PASS: TypeScript compilation and Vite production build completed.
+    Vite transformed 16 modules and emitted HTML, CSS and JavaScript.
+
+  python -m pytest --collect-only (backend)
+    NO TESTS: Django settings loaded; collected 0 items (pytest exit 5).
+    Expected at setup; no feature test suite exists or is claimed to pass.
+
+  npm test (frontend)
+    NO TESTS: Vitest started; no test files found (exit 1).
+    Expected at setup; no feature test suite exists or is claimed to pass.
+
+  Commit-message validator checks
+    PASS: missing trailer rejected.
+    PASS: insufficient blank lines rejected.
+    PASS: Codex trailer with two empty lines before it accepted.
+
+  Git ignore checks
+    PASS: .env, .venv, temporary files, node_modules and source PDFs ignored.
+
+Pending
+  PostgreSQL or Docker installation on the development machine.
+  Actual database connection, migrations and database tests.
+  First Red -> Green -> Refactor cycle for the registration module.
+  Official unedited export of the current conversation into prompts/ after
+  the turn ends; prompts/README.md documents the requirement and procedure.
+  Final feature test report, coverage and application screenshots after the
+  relevant modules have been implemented through TDD.

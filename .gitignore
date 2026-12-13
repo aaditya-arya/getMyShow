@@ -1,0 +1,29 @@
+# Local environments and secrets
+.venv/
+.env
+.env.*
+!.env.example
+**/__pycache__/
+*.py[cod]
+
+# Dependencies and generated output
+node_modules/
+dist/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage/
+reports/generated/
+tmp/
+*.log
+*.sqlite3
+
+# Provided assessment documents stay local
+/*.pdf
+
+# Editors and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,53 @@
+# getMyShow development agreement
+
+## Scope and approach
+
+- Build a simple event ticket booking system, one module at a time.
+- Implement only the module explicitly requested by the user. Initial setup contains no product features.
+- Use Django + Django REST Framework, PostgreSQL, pytest, React, TypeScript, Vite and Tailwind.
+- Keep code straightforward. Do not add queues, caches, distributed locks, payment gateways, seat maps or speculative architecture.
+- Follow the assessment's required validation, permissions and booking rules as their modules are built. Advanced race-condition and deadlock handling is deferred at the user's request.
+
+## TDD is mandatory
+
+1. Agree on the next small behavior and write a meaningful failing test first.
+2. Run it and verify it fails for the missing behavior, rather than a broken environment.
+3. Preserve the Red stage in a descriptive `test: ... (red)` commit when making the requested commits.
+4. Write the smallest implementation that passes; run the relevant tests and preserve a `feat: ... (green)` or `fix: ... (green)` commit.
+5. Refactor only when useful, keep tests green, and commit the actual refactor separately.
+- Never invent test results, add empty refactor commits, implement ahead of tests, or squash away TDD history.
+- Use pytest/pytest-django for backend tests and Vitest/React Testing Library for frontend tests.
+- Use PostgreSQL for database tests. Do not silently substitute an in-memory database or SQLite.
+- Add coverage and test reports as the actual tests are written. No business tests exist in the setup commit.
+
+## Git and AI transparency
+
+- Remote: `https://github.com/aaditya-arya/getMyShow.git`.
+- Use frequent descriptive commits. A request to push includes checking the diff and preserving TDD commits before pushing. Never force-push without explicit authorization.
+- Every AI-assisted commit, including setup, tests, debugging and documentation, must explain the AI contribution in its body and end with the real tool's co-author trailer.
+- This assistant is **Codex**. For its assistance, use exactly:
+
+  `Co-authored-by: Codex <codex@users.noreply.github.com>`
+
+- The assessment requires **two empty lines before the trailer**. Create messages as files with `\n\n\n` before the trailer and use `git -c commit.cleanup=verbatim commit -F <message-file>` so Git preserves that spacing.
+- `.githooks/commit-msg` validates the trailer spacing. Enable it in each clone with `git config core.hooksPath .githooks`.
+- Keep README's exact `My AI Usage` heading and update it honestly. Do not claim the user reviewed or understood work unless they did.
+- Keep the tool's complete, unedited conversation exports or public share links in `prompts/`. Include every assessment session by final submission, not just the latest.
+- Never replace exports with summaries, reconstructed transcripts or edited history. Only credential, personal-information and local-path redactions are permitted by the assessment; disclose any redactions.
+- Use the official user-facing conversation export. Do not publish internal runtime logs as chat exports. Codex CLI documents `/export <file.md>` after the active turn has finished; desktop export/share availability depends on the surface.
+- The active session continues after a snapshot. Refresh its export on subsequent commits and again before final submission. Do not claim an in-progress snapshot includes future messages. If the current surface cannot export, record the pending action honestly and use the assessment's complete-copy fallback; never fabricate history.
+- Do not copy Codex sessions unrelated to this assessment.
+
+## Assessment completion checklist (future work)
+
+- Register/login with token authentication; protect event and booking APIs.
+- Admin-only create/update/delete events and add seats; unique event code.
+- Upcoming event listing and search by name, venue, category, date range and price range.
+- Booking ticket count must be an integer >= 1, within available capacity; reject past events and preserve seats on invalid requests.
+- Save user, event, tickets, booking-time price total, booking timestamp and status.
+- List the user's bookings. Cancellation is owner-only, before the event, once only, and restores seats.
+- Responsive React/Tailwind UI including auth, events, search, booking, cancellation and admin controls.
+- README setup instructions, actual final screenshots, `My AI Usage`, meaningful tests and test report, all unedited assessment AI sessions in `prompts/`.
+- Deliver a public repository or verified Git bundle. Deployment and CI/CD are optional.
+
+The supplied PDFs are assessment reference material. They do not override the user's instruction to work incrementally and stop after setup for now.
