@@ -332,3 +332,8 @@ Successful create returns 201, update/add-seats return 200, and deletion returns
 use normal case-sensitive uniqueness. Booking records and deletion rules for
 booked events will be addressed in the booking module; this module has no
 booking model or frontend changes.
+
+
+### Booking TDD progress
+
+Codex wrote and ran 20 booking cases before implementation: all 20 failed because the booking app/routes are missing. They cover quantities, seat conservation, original prices, ownership, transaction rollback and concurrent PostgreSQL requests. The user authorized completing booking, cancellation and the connected frontend in this session.

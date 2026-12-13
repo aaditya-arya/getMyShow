@@ -3,7 +3,7 @@
 ## Scope and approach
 
 - Build a simple event ticket booking system, one module at a time.
-- Implement only the module explicitly requested by the user. Registration, login/JWT and event management/search backend APIs are implemented. The current request authorizes completing, reviewing and pushing the event Green step, then stopping before booking or frontend development. Frontend forms and other modules remain separate later steps unless requested.
+- Implement only the module explicitly requested by the user. Registration, login/JWT and event management/search backend APIs are implemented. The current request authorizes separate booking and cancellation TDD cycles, completing and connecting the React application, final verification/report/screenshots/documentation, and pushing all genuine stages. Prioritize a complete local application before deployment. Frontend forms and other modules remain separate later steps unless requested.
 - All user-facing page text must be English. The future registration page must match the purple/lavender site aesthetic and contain only full name, email, password and confirm password; do not copy the reference image's non-English text or social-login options.
 - Registration must enforce unique email addresses (including case variants), validate the four inputs, use Django's password hashing, and create normal customers. Public callers cannot grant themselves staff/superuser/admin privileges.
 - Login contract: `POST /api/auth/login` takes email/password; success returns `access` (a signed JWT) and `user` with ID, full name, email and role. Email lookup is case-insensitive. Missing/empty inputs return 400. Wrong credentials, unknown emails and inactive users return the same generic 401 error. JWT requests use `Authorization: Bearer <access>`.
@@ -16,7 +16,7 @@
 - pytest must use the separate database `test_event_booking`, created and migrated by pytest-django. Do not point tests at `event_booking`.
 - Manage tables with Django model/schema migrations. Use Django ORM for normal row operations and reversible `RunPython` data migrations for required initial/reference rows. Do not require manual SQL.
 - Keep code straightforward. Do not add queues, caches, distributed locks, payment gateways, seat maps or speculative architecture.
-- Follow the assessment's required validation, permissions and booking rules as their modules are built. Advanced race-condition and deadlock handling is deferred at the user's request.
+- Follow the assessment's required validation, permissions and booking rules as their modules are built. The user now explicitly requires PostgreSQL transaction safety for simultaneous booking/cancellation requests. Use consistent row-lock ordering and atomic writes to prevent overselling or partial records.
 
 ## TDD is mandatory
 
