@@ -341,3 +341,5 @@ Codex wrote and ran 20 booking cases before implementation: all 20 failed becaus
 Booking Green: all 134 backend cases passed unchanged. Codex implemented atomic booking with event row locks, original-price totals, owner-scoped booking lists and protected event deletion. Admin inventory writes now acquire the same event lock. Cancellation remains a separate test-first step.
 
 Cancellation Red: 7 failures and 2 already-passing non-disclosure/missing-resource checks, before the cancellation endpoint exists. Codex wrote restoration, ownership, start-time, repeat request, concurrent cancellation and rollback tests.
+
+Connected frontend Red: eight API workflow tests fail against a heading-only BookingApp stub. The five original visual-prototype tests are unchanged; the production entry point will mount the connected application, while App remains a historical design preview. No frontend API functionality exists in this Red stage.
