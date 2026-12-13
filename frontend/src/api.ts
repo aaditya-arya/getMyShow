@@ -30,7 +30,8 @@ function describe(data: unknown): string {
 export async function api<T>(path: string, method = 'GET', body?: unknown, token?: string): Promise<T> {
   let response: Response
   try {
-    response = await fetch(path, {
+    const origin = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '')
+    response = await fetch(`${origin}${path}`, {
       method,
       headers: { ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),

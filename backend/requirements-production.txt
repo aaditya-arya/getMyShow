@@ -1,0 +1,3 @@
+-r requirements.txt
+# Production WSGI server; Gunicorn runs on Linux/Unix, not native Windows.
+gunicorn==25.1.0; platform_system != "Windows"

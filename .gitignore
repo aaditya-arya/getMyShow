@@ -18,6 +18,7 @@ reports/generated/
 tmp/
 *.log
 *.sqlite3
+backend/staticfiles/
 
 # Provided assessment documents stay local
 /*.pdf
