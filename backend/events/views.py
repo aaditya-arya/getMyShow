@@ -1,5 +1,7 @@
 """JWT-protected event inventory and search APIs."""
 
+from django.db import transaction
+from django.db.models.deletion import ProtectedError
 from django.utils import timezone
 from rest_framework import mixins, serializers, viewsets
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
@@ -26,7 +28,20 @@ class EventViewSet(
         queryset = Event.objects.all()
         if self.action in ("list", "search"):
             queryset = queryset.filter(date_time__gt=timezone.now())
+        elif self.action in ("update", "destroy", "add_seats"):
+            queryset = queryset.select_for_update()
         return queryset
+
+    @transaction.atomic
+    def update(self, request, *args, **kwargs):
+        return super().update(request, *args, **kwargs)
+
+    @transaction.atomic
+    def destroy(self, request, *args, **kwargs):
+        try:
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError:
+            return Response({"detail": "Events with booking history cannot be deleted."}, status=409)
 
     def search(self, request):
         filters = EventSearchSerializer(data=request.query_params)
@@ -45,6 +60,7 @@ class EventViewSet(
         })
         return Response(self.get_serializer(queryset, many=True).data)
 
+    @transaction.atomic
     def add_seats(self, request, pk=None):
         event = self.get_object()
         serializer = AddSeatsSerializer(data=request.data)
