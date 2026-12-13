@@ -60,6 +60,9 @@ class EventViewSet(
         })
         return Response(self.get_serializer(queryset, many=True).data)
 
+    def manage(self, request):
+        return Response(self.get_serializer(self.get_queryset(), many=True).data)
+
     @transaction.atomic
     def add_seats(self, request, pk=None):
         event = self.get_object()
