@@ -1,0 +1,4 @@
+Command: C:\Users\AADITYA\Desktop\Incubyte\.venv\Scripts\python.exe C:\Users\AADITYA\Desktop\Incubyte\scripts\check_production.py
+
+System check identified no issues (0 silenced).
+Production settings pass. Gunicorn runtime smoke requires Linux/Unix and runs in CI.

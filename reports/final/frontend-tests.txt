@@ -8,33 +8,42 @@ Command: cmd.exe /d /c npm.cmd run test:coverage -- --reporter=default --reporte
  RUN  v5.1.2 C:/Users/AADITYA/Desktop/Incubyte/frontend
       Coverage enabled with v8
 
- ✓ src/TimeBoundary.test.tsx (1 test) 893ms
-   ✓ disables booking when an event starts while the discovery page stays open 890ms
- ✓ src/App.test.tsx (5 tests) 3127ms
+ ✓ src/TimeBoundary.test.tsx (1 test) 2154ms
+   ✓ disables booking when an event starts while the discovery page stays open 2141ms
+ ✓ src/App.test.tsx (5 tests) 8737ms
    ✓ entry page and event experience (5)
-     ✓ lets a visitor open registration and return to exploring without claiming an account exists 1093ms
-     ✓ opens the corresponding panel for every assessment event and booking action 1555ms
- ✓ src/BookingApp.test.tsx (8 tests) 5821ms
+     ✓ lets a visitor open registration and return to exploring without claiming an account exists 2447ms
+     ✓ opens the sign-in panel independently from registration 792ms
+     ✓ opens the corresponding panel for every assessment event and booking action 4267ms
+     ✓ lets the animated ticket badge open the booking panel 438ms
+     ✓ clears a cancelled dialog so another action can be opened 781ms
+ ✓ src/BookingApp.test.tsx (8 tests) 12070ms
    ✓ connected getMyShow application (8)
-     ✓ registers with four English fields, then offers sign in 2298ms
-     ✓ logs in using email and loads events with the Bearer token 1011ms
-     ✓ submits combined search filters and confirms a ticket quantity 711ms
-     ✓ allows an admin to create an event with actual API field names 1484ms
+     ✓ registers with four English fields, then offers sign in 4617ms
+     ✓ logs in using email and loads events with the Bearer token 2021ms
+     ✓ submits combined search filters and confirms a ticket quantity 2040ms
+     ✓ lists and cancels own bookings through the real API contract 451ms
+     ✓ allows an admin to create an event with actual API field names 2364ms
+ ✓ src/api.test.ts (2 tests) 27ms
 
- Test Files  3 passed (3)
-      Tests  14 passed (14)
-   Start at  21:29:07
-   Duration  13.84s (environment 52%, tests 31%, setup 11%, import 3%, transform 2%, worker 1%)
+ Test Files  4 passed (4)
+      Tests  16 passed (16)
+   Start at  21:48:08
+   Duration  39.61s (environment 64%, tests 22%, setup 7%, import 5%, transform 2%, worker 1%)
+
+Environment  jsdom was created 4 times · 66.74s total, 64% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
 
 JUNIT report written to C:/Users/AADITYA/Desktop/Incubyte/reports/final/frontend-junit.xml
  % Coverage report from v8
 -------------------|---------|----------|---------|---------|-------------------
 File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -------------------|---------|----------|---------|---------|-------------------
-All files          |   76.32 |    74.71 |   73.86 |   81.63 |                   
- src               |    83.6 |    77.04 |    82.6 |   89.87 |                   
+All files          |    76.4 |     74.9 |   73.86 |   81.72 |                   
+ src               |   83.73 |    77.41 |    82.6 |      90 |                   
   BookingApp.tsx   |   80.39 |    73.43 |    64.7 |    86.2 | 42,49,52,59       
-  api.ts           |      80 |    79.41 |      90 |      84 | 27,39,51,57       
+  api.ts           |   80.55 |    80.55 |      90 |   84.61 | 27,40,52,58       
   hooks.ts         |     100 |    84.61 |     100 |     100 | 22-24             
   ui.tsx           |      70 |    81.81 |   83.33 |     100 | 20                
  src/components    |   95.65 |    88.88 |    92.3 |   94.73 |                   
@@ -47,8 +56,8 @@ All files          |   76.32 |    74.71 |   73.86 |   81.63 |
 -------------------|---------|----------|---------|---------|-------------------
 
 =============================== Coverage summary ===============================
-Statements   : 76.32% ( 216/283 )
-Branches     : 74.71% ( 198/265 )
+Statements   : 76.4% ( 217/284 )
+Branches     : 74.9% ( 200/267 )
 Functions    : 73.86% ( 65/88 )
-Lines        : 81.63% ( 160/196 )
+Lines        : 81.72% ( 161/197 )
 ================================================================================

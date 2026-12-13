@@ -1,0 +1,78 @@
+{
+  "id": 49133078397,
+  "head_sha": "f1f70d86f1d8d2c8cbd673191bd3a57e58e7c655",
+  "status": "completed",
+  "conclusion": "success",
+  "html_url": "https://github.com/aaditya-arya/getMyShow/actions/runs/49133078397",
+  "created_at": "2026-12-13T16:17:30Z",
+  "updated_at": "2026-12-13T16:19:49Z",
+  "observed_at": "2026-12-13T16:23:34.633629+00:00",
+  "jobs": [
+    {
+      "name": "verify",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Initialize containers",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install backend and browser verification dependencies",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install frontend dependencies",
+          "conclusion": "success"
+        },
+        {
+          "name": "Apply migrations to disposable development database",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run full verification, type checking, build and production checks",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload actual results and screenshots",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "conclusion": "success"
+        },
+        {
+          "name": "Stop containers",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ]
+}

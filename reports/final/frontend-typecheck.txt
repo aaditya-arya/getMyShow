@@ -1,0 +1,6 @@
+Command: cmd.exe /d /c npm.cmd run typecheck
+
+
+> getmyshow-frontend@0.0.0 typecheck
+> tsc -b
+

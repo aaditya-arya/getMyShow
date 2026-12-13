@@ -1,23 +1,25 @@
 {
-  "generated_at": "2026-12-13T16:01:25.757380+00:00",
-  "source_commit": "8134868c9abc291265f2dc6deaae16d955532bba",
+  "generated_at": "2026-12-13T16:26:55.747917+00:00",
+  "source_commit": "00d073286008d971b0afc98bd78e637fb8e984a2",
   "checks": {
     "django-check": 0,
     "migration-consistency": 0,
     "applied-migrations": 0,
+    "production-settings": 0,
+    "frontend-typecheck": 0,
     "frontend-build": 0,
     "frontend-lint": 0,
     "frontend-tests": 0,
     "backend-and-browser-tests": 0
   },
   "backend_and_browser": {
-    "tests": 147,
+    "tests": 163,
     "failures": 0,
     "errors": 0,
     "skipped": 0
   },
   "frontend": {
-    "tests": 14,
+    "tests": 16,
     "failures": 0,
     "errors": 0,
     "skipped": 0
