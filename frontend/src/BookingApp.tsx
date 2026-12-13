@@ -49,7 +49,7 @@ export default function BookingApp() {
       <button className="brand" onClick={() => setPage('events')}>getMyShow<span>.</span></button>
       <nav aria-label="Main navigation"><button aria-current={page === 'events' ? 'page' : undefined} onClick={() => setPage('events')}>Discover</button><button aria-current={page === 'bookings' ? 'page' : undefined} onClick={() => setPage('bookings')}>My bookings</button>
         {session.user.role === 'admin' && <button aria-current={page === 'admin' ? 'page' : undefined} onClick={() => setPage('admin')}>Manage events</button>}</nav>
-      <div className="account-nav"><span>{session.user.full_name}</span><button className="text-button" onClick={() => signOut()}>Sign out</button></div>
+      <div className="account-nav"><span>{session.user.full_name || session.user.email}</span><button className="text-button" onClick={() => signOut()}>Sign out</button></div>
     </header>}
     <div id="app-content" tabIndex={-1}>
       <Notice message={notice} />

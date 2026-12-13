@@ -16,6 +16,7 @@ function json(data: unknown, status = 200) {
 beforeEach(() => {
   sessionStorage.clear()
   vi.stubGlobal('fetch', fetchMock)
+  vi.stubGlobal('scrollTo', vi.fn())
   fetchMock.mockReset().mockResolvedValue(json([]))
 })
 afterEach(() => { vi.unstubAllGlobals(); sessionStorage.clear() })
