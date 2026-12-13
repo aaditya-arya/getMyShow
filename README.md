@@ -2,7 +2,7 @@
 
 A simple event ticket booking system for the Incubyte TDD assessment, built one module at a time.
 
-**Current stage: event management/search tests (Red).** All 38 backend tests pass: 17 registration cases, 20 login/JWT cases and database isolation. Login accepts email/password and returns an access JWT with user details. Protected APIs use JWT authentication by default, with customer/admin permission checks enforced on the backend. Event management/search tests now define the next module; its model and endpoints are not implemented yet. Frontend forms have not been implemented; the entry page's buttons still show availability panels.
+**Current stage: event management/search (Green).** All 114 backend tests pass: 76 event cases, 17 registration cases, 20 login/JWT cases and database isolation. Admins can create, update and delete events and add seats; authenticated users can list/search upcoming events. Frontend forms, booking and cancellation are not implemented. The entry page buttons still show availability panels.
 
 ## Stack
 
@@ -20,6 +20,7 @@ Python dependencies are pinned in `backend/requirements.txt`; `backend/requireme
 ```text
 backend/
   accounts/         Registration/login serializers and public API views
+  events/           Event model, migration, serializers, permissions and search API
   config/           Django configuration, authentication defaults and API routes
   tests/            Registration, login, token and database isolation tests
 frontend/
@@ -58,7 +59,7 @@ cd backend
 ..\.venv\Scripts\python.exe manage.py runserver
 ```
 
-The backend listens on `http://127.0.0.1:8000`. Its public authentication endpoints are `POST /api/auth/register` and `POST /api/auth/login`. The root URL returns a 404 because there is no backend homepage. Existing Django migrations initialize the framework/user tables; registration and login require no additional model or migration.
+The backend listens on `http://127.0.0.1:8000`. Its public authentication endpoints are `POST /api/auth/register` and `POST /api/auth/login`. The root URL returns a 404 because there is no backend homepage. Django migrations initialize the framework/user tables and the new event table. Registration and login reuse the built-in user model.
 
 In a second terminal, from the repository root:
 
@@ -112,7 +113,7 @@ npm.cmd run lint
 npm.cmd run build
 ```
 
-The PostgreSQL integration check verifies the active test database is `test_event_booking` and an ORM write succeeds against migrated tables there. All 17 registration and 20 login/JWT cases pass unchanged, with their original Red commits preserved in history. Five frontend interaction tests cover registration/sign-in panels, all nine assessment navigation actions, the ticket badge, and dialog cancellation; frontend code is unchanged by the backend login step.
+The PostgreSQL integration check verifies the active test database is `test_event_booking` and an ORM write succeeds against migrated tables there. All 76 event, 17 registration and 20 login/JWT cases pass unchanged, with their original Red commits preserved in history. Five frontend interaction tests cover registration/sign-in panels, all nine assessment navigation actions, the ticket badge, and dialog cancellation; frontend code is unchanged by the backend login step.
 
 Run meaningful tests during development and share interim results in chat. Do not create a separate report for each task. Generate the final automated test report and application screenshots for submission once the required modules are complete. Generated test reports and coverage output are ignored by Git until the final submission artifact is deliberately added. CI/CD and deployment are optional follow-up work.
 
@@ -171,7 +172,7 @@ Incorrect passwords, unknown emails and inactive accounts all use the same gener
 
 `LoginSerializer` finds the account by email, then calls Django's `authenticate()` with its internal username so Django verifies the stored password hash and active status. Unknown or ambiguous email matches fail with the same generic error. Active users receive a Simple JWT `AccessToken`. `LoginView` uses Simple JWT's `TokenViewBase`, and `config/urls.py` registers the login URL. The registration implementation is unchanged.
 
-`config/settings.py` enables Simple JWT's database-backed `JWTAuthentication`, `IsAuthenticated` permissions and JSON rendering by default. Registration and login are public exceptions. Admin-only views use DRF's `IsAdminUser` permission, which checks the authenticated database user's staff flag. Tokens do not grant permission through a client-provided role. The permission tests verify customer rejection and admin access without adding an event/admin application endpoint.
+`config/settings.py` enables Simple JWT's database-backed `JWTAuthentication`, `IsAuthenticated` permissions and JSON rendering by default. Registration and login are public exceptions. Admin-only views use DRF's `IsAdminUser` permission, which checks the authenticated database user's staff flag. Tokens do not grant permission through a client-provided role. The token permission tests use test-only probes; event APIs separately enforce staff-only writes and authenticated reads.
 
 Access tokens use Simple JWT's five-minute default. Once a token expires, the user must log in again; refresh and logout endpoints are not implemented in this step. Frontend forms and event logic are also outside this step.
 
@@ -185,7 +186,7 @@ cd backend
 ..\.venv\Scripts\python.exe -m pytest tests/test_login.py tests/test_token_authentication.py -v --tb=short
 ```
 
-**Expected current result: 20 passed.** The preserved Red commit failed because the login URL was absent and JWT authentication was not enabled. The Green implementation now passes all original login and token cases without changing tests. Running `python -m pytest -v` from the activated backend environment runs all 38 passing backend cases.
+**Expected current result: 20 passed.** The preserved Red commit failed because the login URL was absent and JWT authentication was not enabled. The Green implementation now passes all original login and token cases without changing tests. Running `python -m pytest -v` from the activated backend environment runs all 114 passing backend cases.
 
 Registration review: its existing field validation, password validators, password hashing, write-only secrets and explicit customer flags already meet this stage's requirements, so no registration refactor was made. Its generated internal username means login must find the user by email rather than asking visitors for a username. Email uniqueness remains validated by the registration API.
 
@@ -236,7 +237,9 @@ This is an interactive Codex CLI command, not a PowerShell command. Desktop expo
 
 **Event management tests:** Codex wrote event API, permission, validation, seat-addition and search tests before implementation, including persistence and invalid-request checks. Existing tests and the unrelated local registration-test edit are preserved.
 
-**Workflow reflection at this stage:** AI helped turn the selected stack and assessment requirements into a repeatable development setup. The infrastructure check verifies Django's existing database behavior; it is not being presented as a feature Red/Green cycle. Feature TDD evidence will come from writing a failing test before each implementation and preserving the subsequent passing implementation in Git. This section will be updated as later modules are built and checked; it does not claim a completed application or a personal review that has not happened.
+**Event management implementation:** Codex added the event model/migration, staff-only writes and seat additions, authenticated upcoming lists, and validated ORM search filters. The full backend suite passed all 114 cases with the original tests preserved. Codex applied the development migration, checked Django configuration/migration consistency and reviewed the code without an unnecessary refactor. Booking and frontend work remain outside this step.
+
+**Workflow reflection at this stage:** AI helped turn the selected stack and assessment requirements into a repeatable development setup. The infrastructure check verifies Django's existing database behavior; it is not being presented as a feature Red/Green cycle. Feature TDD commits preserve failing tests followed by their passing implementations for registration, login and event management. This section will be updated as later modules are built and checked; it does not claim a completed application or a personal review that has not happened.
 
 The required conversation exports in `prompts/` must preserve the actual assessment history available at each export, rather than an edited account of it.
 
@@ -262,17 +265,17 @@ Use case: photorealistic-natural. Asset type: landscape editorial photograph for
 
 ## Next small step
 
-Implement the event management/search contract below and migrate its table, then stop before booking and frontend development.
+Event management/search is complete for the agreed contract. Stop before booking and frontend development as requested; the next module awaits the user's choice.
 
 
-## Event management/search: Red contract
+## Event management and search
 
-`tests/test_events.py` defines real JWT-protected event APIs against PostgreSQL.
+`tests/test_events.py` verifies real JWT-protected event APIs against PostgreSQL.
 The endpoints follow the assessment: `POST /api/events`, `GET /api/events`,
 `GET /api/events/search`, `PUT /api/events/<id>`, `DELETE /api/events/<id>` and
 `POST /api/events/<id>/add-seats` with `{"seats": 50}`. Writes require a staff
 admin; reads require authentication. Event fields are `id` (server-generated),
-`event_code` (unique), `name`, `venue`, `category`, `date_time` (ISO datetime),
+`event_code` (unique, case-sensitive, surrounding whitespace trimmed), `name`, `venue`, `category`, `date_time` (ISO datetime),
 `ticket_price` (decimal with two places) and `available_seats` (nonnegative JSON integer).
 Free events and zero available seats are valid; seat additions must be positive
 JSON integers. Rejected requests must preserve existing data.
@@ -290,6 +293,42 @@ Run from `backend`:
 ..\.venv\Scripts\python.exe -m pytest tests/test_events.py -v --tb=short
 ```
 
-These tests are written before the event app, table, migration and endpoints.
-The Red run produced **76 failed event cases and 38 passing existing cases**.
-Failures reflect the missing event routes/model. This is recorded before implementation.
+The preserved Red commit `dfe291c` produced **76 failed event cases and 38 passing existing cases**, before the event app, table, migration and endpoints existed. The Green implementation passes all **114 cases**, with no changes to the Red tests or pre-existing tests. No per-task report was generated.
+
+`events/models.py` uses a generated primary key, a database unique constraint for
+codes, a decimal price with a nonnegative database check, and a nonnegative
+integer seat column. Categories remain free text, so the assessment examples do
+not impose a fixed catalogue. Admins can maintain past records, but upcoming
+lists/search always exclude them. Prices support two decimal places and up to
+99,999,999.99; seats support 0 through 2,147,483,647. Add-seat validation also
+rejects a total beyond that column limit, leaving the original count unchanged.
+
+`EventSerializer` uses DRF model validation and uniqueness checks. Seat fields
+require JSON integer numbers, rejecting booleans, fractional values and strings.
+`EventSearchSerializer` validates query values and range order; the view applies
+simple Django ORM filters without an additional filtering dependency.
+`EventViewSet` uses DRF create/list/update/delete mixins and backend permission
+classes. Existing registration/login implementation code is unchanged. Review
+found no useful structural refactor for this small module.
+
+`events/migrations/0001_initial.py` creates the table and constraints. It has
+been applied to the local `event_booking` database; pytest independently applies
+it to `test_event_booking`. For a fresh checkout, run the normal setup migration:
+
+```powershell
+cd backend
+..\.venv\Scripts\python.exe manage.py migrate
+```
+
+Example search (requires `Authorization: Bearer <access>`):
+
+```text
+GET /api/events/search?name=music&venue=ahmedabad&category=concert&date_from=2026-12-25&date_to=2026-12-25&min_price=500&max_price=1000
+```
+
+Successful create returns 201, update/add-seats return 200, and deletion returns
+204. Invalid payloads/filters return 400 with field errors; missing events return
+404; anonymous callers receive 401 and non-admin writes receive 403. Event codes
+use normal case-sensitive uniqueness. Booking records and deletion rules for
+booked events will be addressed in the booking module; this module has no
+booking model or frontend changes.

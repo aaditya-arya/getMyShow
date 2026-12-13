@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.staticfiles",
     "rest_framework",
+    "events.apps.EventsConfig",
 ]
 
 MIDDLEWARE = [
