@@ -5,6 +5,11 @@ The React interface connects to Django REST Framework and PostgreSQL: registrati
 email login, discovery/search, ticket confirmation, My Bookings, cancellation and
 staff event management. The interface is English-only, responsive and purple-themed.
 
+The [37-point frontend verification tracker](docs/frontend-verification.md) and
+[assessment/FAQ audit](docs/assessment-audit.md) link each requirement to evidence.
+All 11 required API operations are connected. [GitHub Actions passed for the tested
+source revision](https://github.com/aaditya-arya/getMyShow/actions/runs/49133078397).
+
 ![Event discovery](docs/screenshots/discovery.png)
 
 ## Stack and structure
@@ -24,6 +29,9 @@ frontend/src/pages/     Authentication, discovery, My Bookings and admin screens
 frontend/src/api.ts     Typed API requests and error handling
 frontend/src/hooks.ts   Collection loading and live event clock
 scripts/verify.py       Complete verification and report generation
+backend/config/production.py  Environment-only hosted PostgreSQL/HTTPS configuration
+deployment/            Production environment template and Linux deployment instructions
+.github/workflows/     PostgreSQL/Chromium/Gunicorn verification pipeline
 reports/final/          Final report, JUnit, coverage and command output
 docs/screenshots/       Actual browser screenshots from disposable test records
 prompts/                Required official conversation exports (still pending)
@@ -33,6 +41,19 @@ prompts/                Required official conversation exports (still pending)
 five unchanged tests remain as a historical visual prototype; its placeholder
 panels are not mounted by the application. Connected tests cover the production
 component separately.
+
+## Architecture
+
+The browser renders React pages and sends JSON requests through the local Vite
+proxy (or a configured HTTPS API origin when hosted). Django REST Framework
+authenticates the JWT, enforces staff/ownership permissions, validates input and
+uses Django's ORM against PostgreSQL. React displays loading, empty and error
+states from those requests; it does not maintain a substitute event inventory.
+
+Each Booking belongs to one User and one Event. Protected foreign keys retain
+history, and the saved decimal total records the original booking price. Event
+row locks coordinate booking, cancellation and admin inventory writes. Database
+migrations and constraints manage the schema and basic integrity rules.
 
 ## Local setup (PowerShell)
 
@@ -85,6 +106,11 @@ npm.cmd run preview
 
 Preview uses the same API proxy. `GETMYSHOW_API_TARGET` can override that target
 for local verification. No production deployment is configured.
+
+For deployment preparation, see [the production guide](deployment/README.md).
+Local defaults still use the existing `.env`, `event_booking` and Vite proxy.
+Production settings, private host variables and `VITE_API_BASE_URL` support a
+separate HTTPS API/frontend without overwriting the local configuration.
 
 ### Administrator setup and usage
 
@@ -198,6 +224,7 @@ Frontend checks from `frontend`:
 
 ```powershell
 npm.cmd test
+npm.cmd run typecheck
 npm.cmd run lint
 npm.cmd run build
 ```
@@ -217,7 +244,8 @@ $env:GETMYSHOW_BROWSER_CHANNEL = "chromium"
 .\.venv\Scripts\python.exe scripts/verify.py
 ```
 
-The script checks Django/migrations, builds/lints React, runs component coverage
+The script checks Django/migrations and production security settings, explicitly
+type-checks/builds/lints React, runs component coverage
 and all backend/browser tests, then derives the report from JUnit and exit codes.
 The browser fixture starts Vite preview and Django's live test server, creates
 only disposable test records and captures screenshots. Playwright is optional
@@ -227,6 +255,13 @@ Read the [final automated report](reports/final/test-report.md) for actual count
 coverage, command logs and tested revision. Concurrency tests use independent
 PostgreSQL connections; failure-injection cases verify rollback. These are
 focused correctness checks, not a production load/cross-browser audit.
+
+The CI pipeline runs those same checks on Ubuntu with PostgreSQL and Chromium,
+and installs Gunicorn to exercise the production WSGI entry point. The successful
+[tested-source run](https://github.com/aaditya-arya/getMyShow/actions/runs/49133078397)
+includes actual result artifacts. Later documentation/report commits may start a
+new run; check [Actions](https://github.com/aaditya-arya/getMyShow/actions) for its
+current status. No cloud credentials are needed for CI.
 
 ## Screenshots
 
@@ -278,6 +313,15 @@ transaction locking, the connected React interface and verification tooling.
 It ran actual checks, created two stage illustrations and captured real app screenshots.
 No additional frontend runtime library was introduced for routing/state management.
 
+For the submission review, Codex checked both original PDFs, retained the working
+booking modules and purple design, and added targeted browser verification for the
+remaining checklist behaviours. It wrote failing production/CORS/API-origin tests,
+then implemented isolated production settings and exact CORS origins with the
+established django-cors-headers/dj-database-url libraries. Gunicorn is the separate
+Linux production-server dependency. Codex also added GitHub Actions, verified the
+remote run succeeded, and refreshed the actual local report/screenshots. No real
+hosted database, secret or deployment URL was invented or provisioned.
+
 Booking and cancellation were separate TDD cycles. The first cancellation run
 exposed an error in the new test arrangement; Codex corrected only that setup in
 its own commit. TypeScript found unsupported options in new role-name queries;
@@ -299,8 +343,10 @@ disclosed. This remains a submission blocker until supplied.
 
 ## Remaining scope and limits
 
-The required local application is implemented. Deployment/CI, production load and
-cross-browser auditing were not attempted. No payment gateway, seat map, email
+The required local application is implemented. CI passed on Linux/Chromium; local
+browser checks use Edge. Production settings/CORS/Gunicorn startup are prepared
+and checked, but a hosted deployment, managed database connection, DNS/certificates,
+production load and wider cross-browser auditing were not attempted. No payment gateway, seat map, email
 verification/password recovery or token refresh is included. Complete official
 AI conversation exports are still pending. The actual report records any failed
 or unavailable automated checks; this README is not a substitute for test evidence.
