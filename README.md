@@ -34,7 +34,7 @@ deployment/            Production environment template and Linux deployment inst
 .github/workflows/     PostgreSQL/Chromium/Gunicorn verification pipeline
 reports/final/          Final report, JUnit, coverage and command output
 docs/screenshots/       Actual browser screenshots from disposable test records
-prompts/                Required official conversation exports (still pending)
+prompts/                User-supplied Codex JSONL session history
 ```
 
 `frontend/src/main.tsx` mounts **BookingApp.tsx**. The original `App.tsx` and its
@@ -347,12 +347,12 @@ AI accelerated implementation and helped identify transaction edge cases. Eviden
 comes from failing/passing commits, actual outputs and browser flows; it does not
 replace understanding the code or imply a human review that has not occurred.
 
-**Required AI history remains pending.** `prompts/README.md` is guidance, not an
-export. The assessment requires every actual unedited session or public share
-link. Use the tool's official export/share control after this turn. Do not publish
-internal runtime logs, summaries or reconstructed transcripts. Only permitted
-credential/personal-information/local-path redactions may be made and must be
-disclosed. This remains a submission blocker until supplied.
+The user-supplied [Codex JSONL session record](prompts/rollout-2026-12-13T18-16-12-01a26f70-7a8e-7bc2-b99f-00b3f502bab9.jsonl)
+is included unchanged in `prompts/`. It is a runtime session log; its coverage of
+every assessment session and equivalence to the required official conversation
+export have not been verified. Include all earlier assessment conversations and
+refresh the final session history after this conversation finishes. Do not
+replace original histories with summaries or reconstructed transcripts.
 
 ## Remaining scope and limits
 
@@ -360,8 +360,8 @@ The required local application is implemented. CI passed on Linux/Chromium; loca
 browser checks use Edge. Production settings/CORS/Gunicorn startup are prepared
 and checked, but a hosted deployment, managed database connection, DNS/certificates,
 production load and wider cross-browser auditing were not attempted. No payment gateway, seat map, email
-verification/password recovery or token refresh is included. Complete official
-AI conversation exports are still pending. The actual report records any failed
+verification/password recovery or token refresh is included. Completeness of the
+supplied AI history and the required official exports remains unverified. The actual report records any failed
 or unavailable automated checks; this README is not a substitute for test evidence.
 
 
