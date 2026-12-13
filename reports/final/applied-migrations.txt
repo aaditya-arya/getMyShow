@@ -1,0 +1,2 @@
+Command: C:\Users\AADITYA\Desktop\Incubyte\.venv\Scripts\python.exe manage.py migrate --check
+

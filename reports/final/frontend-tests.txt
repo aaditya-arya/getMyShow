@@ -1,0 +1,54 @@
+Command: cmd.exe /d /c npm.cmd run test:coverage -- --reporter=default --reporter=junit --outputFile=../reports/final/frontend-junit.xml
+
+
+> getmyshow-frontend@0.0.0 test:coverage
+> vitest run --coverage --reporter=default --reporter=junit --outputFile=../reports/final/frontend-junit.xml
+
+
+ RUN  v5.1.2 C:/Users/AADITYA/Desktop/Incubyte/frontend
+      Coverage enabled with v8
+
+ ✓ src/TimeBoundary.test.tsx (1 test) 893ms
+   ✓ disables booking when an event starts while the discovery page stays open 890ms
+ ✓ src/App.test.tsx (5 tests) 3127ms
+   ✓ entry page and event experience (5)
+     ✓ lets a visitor open registration and return to exploring without claiming an account exists 1093ms
+     ✓ opens the corresponding panel for every assessment event and booking action 1555ms
+ ✓ src/BookingApp.test.tsx (8 tests) 5821ms
+   ✓ connected getMyShow application (8)
+     ✓ registers with four English fields, then offers sign in 2298ms
+     ✓ logs in using email and loads events with the Bearer token 1011ms
+     ✓ submits combined search filters and confirms a ticket quantity 711ms
+     ✓ allows an admin to create an event with actual API field names 1484ms
+
+ Test Files  3 passed (3)
+      Tests  14 passed (14)
+   Start at  21:29:07
+   Duration  13.84s (environment 52%, tests 31%, setup 11%, import 3%, transform 2%, worker 1%)
+
+JUNIT report written to C:/Users/AADITYA/Desktop/Incubyte/reports/final/frontend-junit.xml
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   76.32 |    74.71 |   73.86 |   81.63 |                   
+ src               |    83.6 |    77.04 |    82.6 |   89.87 |                   
+  BookingApp.tsx   |   80.39 |    73.43 |    64.7 |    86.2 | 42,49,52,59       
+  api.ts           |      80 |    79.41 |      90 |      84 | 27,39,51,57       
+  hooks.ts         |     100 |    84.61 |     100 |     100 | 22-24             
+  ui.tsx           |      70 |    81.81 |   83.33 |     100 | 20                
+ src/components    |   95.65 |    88.88 |    92.3 |   94.73 |                   
+  EventHero.tsx    |    87.5 |       50 |   83.33 |   85.71 | 20                
+ src/pages         |   66.66 |     70.4 |   51.72 |   72.44 |                   
+  AdminPage.tsx    |   39.28 |    41.17 |   16.66 |   43.24 | ...33,37-47,65-82 
+  AuthPage.tsx     |   89.47 |    95.83 |     100 |   93.75 | 26                
+  DiscoverPage.tsx |   84.61 |     93.1 |   77.77 |   88.88 | 29,39,64          
+  ...kingsPage.tsx |   83.33 |    80.95 |   66.66 |   88.88 | 20,38             
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 76.32% ( 216/283 )
+Branches     : 74.71% ( 198/265 )
+Functions    : 73.86% ( 65/88 )
+Lines        : 81.63% ( 160/196 )
+================================================================================

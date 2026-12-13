@@ -3,13 +3,13 @@
 ## Scope and approach
 
 - Build a simple event ticket booking system, one module at a time.
-- Implement only the module explicitly requested by the user. Registration, login/JWT and event management/search backend APIs are implemented. The current request authorizes separate booking and cancellation TDD cycles, completing and connecting the React application, final verification/report/screenshots/documentation, and pushing all genuine stages. Prioritize a complete local application before deployment. Frontend forms and other modules remain separate later steps unless requested.
+- Implement only the scope requested by the user. Registration, login/JWT, events/search, transactional booking/cancellation and the connected React application are implemented. The current request authorizes completing final verification/report/screenshots/documentation and pushing all genuine stages. Prioritize a complete local application before deployment; do not add optional features without a request.
 - All user-facing page text must be English. The future registration page must match the purple/lavender site aesthetic and contain only full name, email, password and confirm password; do not copy the reference image's non-English text or social-login options.
 - Registration must enforce unique email addresses (including case variants), validate the four inputs, use Django's password hashing, and create normal customers. Public callers cannot grant themselves staff/superuser/admin privileges.
 - Login contract: `POST /api/auth/login` takes email/password; success returns `access` (a signed JWT) and `user` with ID, full name, email and role. Email lookup is case-insensitive. Missing/empty inputs return 400. Wrong credentials, unknown emails and inactive users return the same generic 401 error. JWT requests use `Authorization: Bearer <access>`.
 - REST APIs use Simple JWT authentication and `IsAuthenticated` by default. Registration and login explicitly allow anonymous access. Admin-only endpoints must use DRF's backend `IsAdminUser` permission; never rely on the frontend role label to enforce access. Access tokens currently use Simple JWT's five-minute default; refresh/logout are not implemented.
 - Permissions use the database user: `is_staff=True` means admin, otherwise customer. A customer receives 403 for an admin-only action; an absent, invalid or expired token receives 401. Test-only protected views must not become application endpoints.
-- Event APIs follow the assessment routes without trailing slashes. List/search require authentication; create/update/delete/add-seats require `IsAdminUser`. List/search show only future events, sorted by date/time then ID. Admins may maintain past records. No booking/deletion policy for booked events is implemented until the booking module.
+- Event APIs follow the assessment routes without trailing slashes. List/search require authentication; create/update/delete/add-seats and inventory manage require `IsAdminUser`. List/search show only future events, sorted by date/time then ID. Admins may maintain past records. Deletion returns 409 for any event with booking history, including cancelled bookings; preserve those records.
 - Event fields are `id`, unique case-sensitive `event_code`, `name`, `venue`, `category`, `date_time`, decimal `ticket_price` and integer `available_seats`. Reject negative prices/seats. Seat additions require positive JSON integers. Search combines name/venue contains, category exact (all case-insensitive), inclusive `date_from`/`date_to` in Asia/Kolkata, and inclusive `min_price`/`max_price`. Invalid/reversed ranges return 400.
 - Use Django + Django REST Framework, PostgreSQL, pytest, React, TypeScript, Vite and Tailwind.
 - Use the existing local PostgreSQL server at localhost:5432 and development database `event_booking`. Do not add Docker; the user explicitly chose a local PostgreSQL installation.
@@ -49,7 +49,7 @@
 - The active session continues after a snapshot. Refresh its export on subsequent commits and again before final submission. Do not claim an in-progress snapshot includes future messages. If the current surface cannot export, record the pending action honestly and use the assessment's complete-copy fallback; never fabricate history.
 - Do not copy Codex sessions unrelated to this assessment.
 
-## Assessment completion checklist (future work)
+## Assessment delivery checks
 
 - Register/login with token authentication; protect event and booking APIs.
 - Admin-only create/update/delete events and add seats; unique event code.
@@ -62,3 +62,11 @@
 - Deliver a public repository or verified Git bundle. Deployment and CI/CD are optional.
 
 The supplied PDFs are assessment reference material. They do not override the user's instruction to work incrementally, keep the implementation simple, or avoid per-task reports.
+
+## Final verification workflow
+
+- `frontend/src/main.tsx` mounts `BookingApp.tsx`; `App.tsx` is the historical visual prototype with unchanged tests. Do not reconnect placeholder panels to the production application.
+- Run `.venv/Scripts/python.exe scripts/verify.py` from the root for final verification/report generation. Install optional `backend/requirements-browser.txt` for browser checks. Browser tests use the production build and Django live_server on test_event_booking, capture real screenshots and do not seed development data.
+- Booking/admin inventory writes lock the event row in an atomic transaction. Cancellation locks the event before the booking and restores seats/status atomically; preserve this order.
+- Run only one pytest process at a time because test_event_booking is fixed. Preserve the user's unrelated test_registration.py edit and keep it uncommitted.
+- Complete official conversation exports remain pending. Do not claim prompts/README.md is an export or publish internal runtime logs. Deployment is not configured.

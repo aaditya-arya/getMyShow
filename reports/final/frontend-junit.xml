@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="14" failures="0" errors="0" time="9.8403439">
+    <testsuite name="src/App.test.tsx" timestamp="2026-12-13T15:59:21.523Z" hostname="INBook_X1" tests="5" failures="0" errors="0" skipped="0" time="3.1265177">
+        <testcase classname="src/App.test.tsx" name="entry page and event experience &gt; lets a visitor open registration and return to exploring without claiming an account exists" time="1.0929321">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="entry page and event experience &gt; opens the sign-in panel independently from registration" time="0.2160072">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="entry page and event experience &gt; opens the corresponding panel for every assessment event and booking action" time="1.5552">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="entry page and event experience &gt; lets the animated ticket badge open the booking panel" time="0.08585">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="entry page and event experience &gt; clears a cancelled dialog so another action can be opened" time="0.172418">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/BookingApp.test.tsx" timestamp="2026-12-13T15:59:21.533Z" hostname="INBook_X1" tests="8" failures="0" errors="0" skipped="0" time="5.8206694">
+        <testcase classname="src/BookingApp.test.tsx" name="connected getMyShow application &gt; registers with four English fields, then offers sign in" time="2.2982586">
+        </testcase>
+        <testcase classname="src/BookingApp.test.tsx" name="connected getMyShow application &gt; logs in using email and loads events with the Bearer token" time="1.0112282">
+        </testcase>
+        <testcase classname="src/BookingApp.test.tsx" name="connected getMyShow application &gt; submits combined search filters and confirms a ticket quantity" time="0.7107725">
+        </testcase>
+        <testcase classname="src/BookingApp.test.tsx" name="connected getMyShow application &gt; lists and cancels own bookings through the real API contract" time="0.182897">
+        </testcase>
+        <testcase classname="src/BookingApp.test.tsx" name="connected getMyShow application &gt; allows an admin to create an event with actual API field names" time="1.4838717">
+        </testcase>
+        <testcase classname="src/BookingApp.test.tsx" name="connected getMyShow application &gt; clears expired authentication and asks for sign in" time="0.03052">
+        </testcase>
+        <testcase classname="src/BookingApp.test.tsx" name="connected getMyShow application &gt; shows loading, API errors and a retry action" time="0.0447437">
+        </testcase>
+        <testcase classname="src/BookingApp.test.tsx" name="connected getMyShow application &gt; disables booking sold-out events" time="0.0529427">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/TimeBoundary.test.tsx" timestamp="2026-12-13T15:59:21.535Z" hostname="INBook_X1" tests="1" failures="0" errors="0" skipped="0" time="0.8931568">
+        <testcase classname="src/TimeBoundary.test.tsx" name="disables booking when an event starts while the discovery page stays open" time="0.8896377">
+        </testcase>
+    </testsuite>
+</testsuites>

@@ -1,0 +1,6 @@
+Command: cmd.exe /d /c npm.cmd run lint
+
+
+> getmyshow-frontend@0.0.0 lint
+> oxlint
+
