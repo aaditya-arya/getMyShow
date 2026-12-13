@@ -263,21 +263,34 @@ includes actual result artifacts. Later documentation/report commits may start a
 new run; check [Actions](https://github.com/aaditya-arya/getMyShow/actions) for its
 current status. No cloud credentials are needed for CI.
 
-## Screenshots
+## Application Screenshots
 
 Actual built frontend talking to Django/PostgreSQL, using disposable test records;
 these are not mockups or seeded development data.
 
-| Screen | Capture |
-| --- | --- |
-| Landing | [Desktop landing](docs/screenshots/landing.png) |
-| Registration | [Registration page](docs/screenshots/registration.png) |
-| Discovery | [Search and cards](docs/screenshots/discovery.png) |
-| Booking | [Quantity and confirmation](docs/screenshots/booking-confirmation.png) |
-| My Bookings | [Confirmed tickets](docs/screenshots/my-bookings.png) |
-| Cancellation | [Cancelled record](docs/screenshots/cancellation.png) |
-| Admin | [Event management](docs/screenshots/admin.png) |
-| Mobile | [390px discovery](docs/screenshots/mobile.png) |
+### Homepage
+
+![Homepage](screenshots/homepage.png)
+
+### Registration
+
+![Registration](screenshots/registration.png)
+
+### Login
+
+![Login](screenshots/login.png)
+
+### Ticket Booking
+
+![Booking](screenshots/booking.png)
+
+### My Bookings
+
+![My Bookings](screenshots/my-bookings.png)
+
+### Admin Dashboard
+
+![Admin Dashboard](screenshots/admin-dashboard.png)
 
 ## TDD and Git history
 
