@@ -20,19 +20,17 @@ Python dependencies are pinned in `backend/requirements.txt`; `backend/requireme
 ```text
 backend/
   config/           Django configuration; no feature routes yet
-  tests/            pytest test location for upcoming modules
+  tests/            Database isolation check and upcoming module tests
 frontend/
   src/              React placeholder and test-runner setup
 prompts/            Location for unedited AI conversation exports
-reports/            Setup verification and, later, actual test reports
 scripts/            Commit-format validation
 AGENTS.md           Persistent module-by-module TDD and assessment rules
-compose.yaml        Local PostgreSQL service
 ```
 
 ## Local setup (PowerShell)
 
-Prerequisites: Python 3.13, Node.js 24.11+ within the 24.x series, Git, and either Docker Desktop with Compose or an existing PostgreSQL installation. Commands below start at the repository root.
+Prerequisites: Python 3.13, Node.js 24.11+ within the 24.x series, Git, and a local PostgreSQL installation. PostgreSQL runs on `localhost:5432`; the development database is `event_booking`. Commands below start at the repository root.
 
 ```powershell
 git clone https://github.com/aaditya-arya/getMyShow.git
@@ -45,15 +43,9 @@ git config commit.template .gitmessage
 git config commit.cleanup verbatim
 ```
 
-Skip `Copy-Item` if your `.env` already exists. The example values are for local development only.
+Skip `Copy-Item` if your `.env` already exists. Put your existing PostgreSQL username and password in `.env`; `.env.example` contains placeholders only. Use `POSTGRES_DB=event_booking`, `POSTGRES_HOST=localhost` and `POSTGRES_PORT=5432`. The database already exists on the development machine.
 
-Start PostgreSQL with Docker:
-
-```powershell
-docker compose up -d --wait db
-```
-
-Or create a database named `getmyshow` in an existing PostgreSQL instance and set the `POSTGRES_*` values in `.env` to match it. Django's test database user needs permission to create test databases. Application and database tests use PostgreSQL; there is no SQLite fallback.
+Django's test database user needs permission to create test databases. pytest-django creates and migrates the separate `test_event_booking` database, isolates each test's changes, and drops the test database after a normal test run. Do not create test tables manually or change the development database to the test database. Both environments use PostgreSQL.
 
 Start the backend:
 
@@ -76,7 +68,19 @@ npm.cmd run dev
 
 Open the local address Vite prints, normally `http://localhost:5173`. Vite forwards `/api` requests to Django; feature code should use relative API URLs. This avoids a separate CORS setup for local development. A production hosting arrangement can be decided later.
 
-The initial development machine has neither PostgreSQL nor Docker installed. Django configuration, dependency installation and the frontend can be checked here; database connectivity and migrations remain unverified locally until one database option above is available.
+## Database changes without manual SQL
+
+For new feature models or changes to existing models, run from `backend/`:
+
+```powershell
+..\.venv\Scripts\python.exe manage.py makemigrations
+..\.venv\Scripts\python.exe manage.py migrate
+..\.venv\Scripts\python.exe manage.py showmigrations
+```
+
+Commit generated migration files alongside the model changes. There are no custom feature models yet, so `makemigrations` currently reports `No changes detected`. Django's existing migrations create the framework tables in `event_booking`.
+
+Use the Django ORM for ordinary row creation, updates and deletion. Required initial/reference rows can be introduced through reversible `RunPython` data migrations when a module needs them. Migrations do not require manually written SQL. See [Django's migration documentation](https://docs.djangoproject.com/en/5.2/topics/migrations/).
 
 ## Testing and reports
 
@@ -106,9 +110,9 @@ npm.cmd run lint
 npm.cmd run build
 ```
 
-There are intentionally **zero tests** in the setup commit. Until the first module, pytest exits with code 5 and Vitest exits with code 1 because no tests exist. Do not describe these as passing feature suites or permanently hide them with `--passWithNoTests`. Coverage will become meaningful as product behavior is added.
+The initial setup commit had zero tests. A PostgreSQL integration check now verifies the active test database is `test_event_booking` and an ORM write succeeds against migrated tables there. This checks infrastructure, not registration or other product behavior; there are still no business tests. Frontend tests remain empty, so Vitest exits with code 1. Do not describe an empty suite as passing or permanently hide it with `--passWithNoTests`. Coverage will become meaningful as product behavior is added.
 
-See `reports/setup-verification.txt` for actual setup results. Generated test reports and coverage output are ignored by Git; add a reviewed test report and final application screenshots for submission after features exist. CI/CD and deployment are optional follow-up work, not part of this initial setup.
+Run meaningful tests during development and share interim results in chat. Do not create a separate report for each task. Generate the final automated test report and application screenshots for submission once the required modules are complete. Generated test reports and coverage output are ignored by Git until the final submission artifact is deliberately added. CI/CD and deployment are optional follow-up work.
 
 ## Git commits and AI co-authorship
 
@@ -141,10 +145,12 @@ This is an interactive Codex CLI command, not a PowerShell command. Desktop expo
 
 **How it has been used so far:** I asked Codex to read the assessment and FAQ, assess my selected stack, and set up the Django/PostgreSQL and React/TypeScript/Vite/Tailwind project without implementing features. Codex configured test runners and coverage tooling, wrote setup instructions and persistent assessment rules, and added a commit-attribution check. All of this assistance is disclosed in the initial commit. The React starter was generated with Vite's official scaffolding tool. Exporting this active conversation into `prompts/` is still pending; no summary is being presented as the required history.
 
-**Workflow reflection at this stage:** AI helped turn the selected stack and assessment requirements into a repeatable development setup. The setup does not demonstrate TDD by itself: the evidence will come from writing a failing test before each feature and preserving the subsequent passing implementation in Git. PostgreSQL has not been verified locally because this machine does not currently have PostgreSQL or Docker installed. This section will be updated as later modules are built and checked; it does not claim a completed application or a personal review that has not happened.
+**Database follow-up:** After I confirmed my local PostgreSQL installation and database name, Codex removed the Docker setup, configured `event_booking` and the separate `test_event_booking` database, applied Django's built-in migrations, and added an integration check for test database isolation. My existing local credentials remain in the ignored `.env` file.
+
+**Workflow reflection at this stage:** AI helped turn the selected stack and assessment requirements into a repeatable development setup. The infrastructure check verifies Django's existing database behavior; it is not being presented as a feature Red/Green cycle. Feature TDD evidence will come from writing a failing test before each implementation and preserving the subsequent passing implementation in Git. This section will be updated as later modules are built and checked; it does not claim a completed application or a personal review that has not happened.
 
 The required conversation exports in `prompts/` must preserve the actual assessment history available at each export, rather than an edited account of it.
 
 ## Next small step
 
-**User registration**, starting with a failing backend test for `POST /api/auth/register`. Establish and validate the PostgreSQL connection first, then implement the smallest registration behavior. Login/JWT follows as a separate step; events, search, booking and cancellation come later. Nothing from those modules is implemented in this commit.
+**User registration**, starting with a failing backend test for `POST /api/auth/register`, then the smallest passing implementation. Login/JWT follows as a separate step; events, search, booking and cancellation come later. No product features are implemented yet.

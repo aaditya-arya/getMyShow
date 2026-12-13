@@ -3,8 +3,11 @@
 ## Scope and approach
 
 - Build a simple event ticket booking system, one module at a time.
-- Implement only the module explicitly requested by the user. Initial setup contains no product features.
+- Implement only the module explicitly requested by the user. The current frontend request covers the entry page, event hero and navigation; authentication and booking logic remain separate modules.
 - Use Django + Django REST Framework, PostgreSQL, pytest, React, TypeScript, Vite and Tailwind.
+- Use the existing local PostgreSQL server at localhost:5432 and development database `event_booking`. Do not add Docker; the user explicitly chose a local PostgreSQL installation.
+- pytest must use the separate database `test_event_booking`, created and migrated by pytest-django. Do not point tests at `event_booking`.
+- Manage tables with Django model/schema migrations. Use Django ORM for normal row operations and reversible `RunPython` data migrations for required initial/reference rows. Do not require manual SQL.
 - Keep code straightforward. Do not add queues, caches, distributed locks, payment gateways, seat maps or speculative architecture.
 - Follow the assessment's required validation, permissions and booking rules as their modules are built. Advanced race-condition and deadlock handling is deferred at the user's request.
 
@@ -18,7 +21,7 @@
 - Never invent test results, add empty refactor commits, implement ahead of tests, or squash away TDD history.
 - Use pytest/pytest-django for backend tests and Vitest/React Testing Library for frontend tests.
 - Use PostgreSQL for database tests. Do not silently substitute an in-memory database or SQLite.
-- Add coverage and test reports as the actual tests are written. No business tests exist in the setup commit.
+- Run meaningful tests throughout development, but do not create a report for each task. Generate the final automated test report for submission, as explicitly requested by the user. Report interim check results briefly in chat.
 
 ## Git and AI transparency
 
@@ -50,4 +53,4 @@
 - README setup instructions, actual final screenshots, `My AI Usage`, meaningful tests and test report, all unedited assessment AI sessions in `prompts/`.
 - Deliver a public repository or verified Git bundle. Deployment and CI/CD are optional.
 
-The supplied PDFs are assessment reference material. They do not override the user's instruction to work incrementally and stop after setup for now.
+The supplied PDFs are assessment reference material. They do not override the user's instruction to work incrementally, keep the implementation simple, or avoid per-task reports.

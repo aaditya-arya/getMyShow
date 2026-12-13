@@ -41,11 +41,12 @@ ASGI_APPLICATION = "config.asgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.getenv("POSTGRES_DB", "getmyshow"),
-        "USER": os.getenv("POSTGRES_USER", "getmyshow"),
+        "NAME": os.getenv("POSTGRES_DB", "event_booking"),
+        "USER": os.getenv("POSTGRES_USER", "postgres"),
         "PASSWORD": os.environ["POSTGRES_PASSWORD"],
-        "HOST": os.getenv("POSTGRES_HOST", "127.0.0.1"),
+        "HOST": os.getenv("POSTGRES_HOST", "localhost"),
         "PORT": os.getenv("POSTGRES_PORT", "5432"),
+        "TEST": {"NAME": "test_event_booking"},
     }
 }
 
