@@ -3,7 +3,7 @@
 ## Scope and approach
 
 - Build a simple event ticket booking system, one module at a time.
-- Implement only the module explicitly requested by the user. The current request is registration tests only: write and demonstrate failing tests, then push the Red commit. Do not implement the registration page, API, models or migrations until the user requests the Green step.
+- Implement only the module explicitly requested by the user. The current request authorizes the registration API Green step against the existing 17 tests. Keep those tests unchanged. The frontend registration page, login and other modules remain separate later steps.
 - All user-facing page text must be English. The future registration page must match the purple/lavender site aesthetic and contain only full name, email, password and confirm password; do not copy the reference image's non-English text or social-login options.
 - Registration must enforce unique email addresses (including case variants), validate the four inputs, use Django's password hashing, and create normal customers. Public callers cannot grant themselves staff/superuser/admin privileges.
 - Use Django + Django REST Framework, PostgreSQL, pytest, React, TypeScript, Vite and Tailwind.

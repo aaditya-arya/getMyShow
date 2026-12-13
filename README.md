@@ -2,7 +2,7 @@
 
 A simple event ticket booking system for the Incubyte TDD assessment, built one module at a time.
 
-**Current stage: registration tests (Red).** The entry page and event hero are implemented. Register now, Sign in and action buttons still open availability panels. Registration requirements are now defined by 17 intentionally failing API test cases; the registration page and endpoint have not been implemented. The future registration page will be purple/lavender, English-only, with full name, email, password and confirm password.
+**Current stage: registration API (Green).** All 17 existing registration tests pass without modification. `POST /api/auth/register` now validates the four inputs and creates a normal customer using Django's existing user model and password tools. The frontend registration page has not been added: Register now, Sign in and other action buttons still open availability panels. The future registration page will be purple/lavender, English-only, with full name, email, password and confirm password. Login and other backend modules are not implemented.
 
 ## Stack
 
@@ -19,6 +19,7 @@ Python dependencies are pinned in `backend/requirements.txt`; `backend/requireme
 
 ```text
 backend/
+  accounts/         Registration serializer and API view
   config/           Django configuration; no feature routes yet
   tests/            Database isolation check and registration API tests
 frontend/
@@ -57,7 +58,7 @@ cd backend
 ..\.venv\Scripts\python.exe manage.py runserver
 ```
 
-The backend listens on `http://127.0.0.1:8000`. No product API routes are registered yet; a root request may show Django's development welcome page or a 404. The built-in migrations only initialize Django's framework tables.
+The backend listens on `http://127.0.0.1:8000`. Its registration API accepts `POST /api/auth/register`. The root URL returns a 404 because there is no backend homepage. The existing Django migrations initialize the framework/user tables; registration requires no additional model or migration.
 
 In a second terminal, from the repository root:
 
@@ -111,11 +112,11 @@ npm.cmd run lint
 npm.cmd run build
 ```
 
-The PostgreSQL integration check verifies the active test database is `test_event_booking` and an ORM write succeeds against migrated tables there. Five frontend interaction tests cover registration/sign-in panels, all nine assessment navigation actions, the ticket badge, and dialog cancellation. Their failing Red commit is preserved before the passing implementation. The 17 registration API cases are intentionally Red while the registration endpoint is absent.
+The PostgreSQL integration check verifies the active test database is `test_event_booking` and an ORM write succeeds against migrated tables there. Five frontend interaction tests cover registration/sign-in panels, all nine assessment navigation actions, the ticket badge, and dialog cancellation. Their failing Red commit is preserved before the passing implementation. All 17 registration API cases now pass unchanged, with their original Red commit preserved in history.
 
 Run meaningful tests during development and share interim results in chat. Do not create a separate report for each task. Generate the final automated test report and application screenshots for submission once the required modules are complete. Generated test reports and coverage output are ignored by Git until the final submission artifact is deliberately added. CI/CD and deployment are optional follow-up work.
 
-## Registration tests: the Red step
+## Registration API and tests
 
 `backend/tests/test_registration.py` sends unauthenticated JSON requests to `POST /api/auth/register`. The request has four fields: `full_name`, `email`, `password` and `confirm_password`. No username or account-role field is required from the visitor.
 
@@ -139,7 +140,13 @@ cd backend
 
 PostgreSQL must be running, but the Django web server does not need to be running. pytest-django creates/migrates the separate `test_event_booking` database and removes it afterward.
 
-**Expected current result: 17 failed.** Each request currently returns `404 Not Found` because the registration URL has not been added. Successful requests should eventually return `201 Created`; invalid requests should return `400 Bad Request`. Each test currently stops at its status-code assertion, so the later database/password checks are not reached yet. These are real requests to the unfinished API, not forced failures, mocks, skips or expected-failure markers. Do not implement the endpoint until the user requests the Green step.
+**Expected current result: 17 passed.** The preserved Red commit returned `404 Not Found` before the endpoint existed. The Green implementation now returns `201 Created` for successful registration and `400 Bad Request` with field errors for invalid input. The database, password and customer-privilege assertions now run and pass too. The tests were not changed to make them pass.
+
+`accounts/serializers.py` uses REST Framework's required text/email fields and case-insensitive `UniqueValidator` for email, stores emails in lowercase, checks password confirmation, and calls Django's configured `validate_password()` validators. `create_user()` performs Django's built-in password hashing. Passwords and confirmation are write-only fields, so responses include only `id`, `full_name` and `email`.
+
+To keep this step small, registration reuses Django's existing user table. The full name is kept together in its `first_name` field (maximum 150 characters). Django's required internal username is generated as a UUID string; the visitor does not choose or submit one. Staff and superuser flags are explicitly false, and privilege fields supplied by callers are ignored. No custom schema or migration is needed. Email uniqueness is validated by the registration API using a case-insensitive lookup.
+
+`accounts/views.py` exposes a public JSON-only create endpoint, registered in `config/urls.py`. It does not log the user in, issue tokens, or implement another module.
 
 ## Git commits and AI co-authorship
 
@@ -178,6 +185,8 @@ This is an interactive Codex CLI command, not a PowerShell command. Desktop expo
 
 **Registration tests:** At my request, Codex wrote the registration tests before implementation, ran them and confirmed that all 17 cases fail because the API URL does not exist. It documented each group and the command to run them. No registration page, endpoint, serializer, user model or migration was added in this Red step. English-only copy and the purple page aesthetic are recorded for the later implementation.
 
+**Registration implementation:** After I requested the Green step, Codex added the registration serializer, public API view and URL using Django's existing user model, password validators and password hashing. All 17 original registration cases pass unchanged. No frontend page, login, token issuing or other backend module was added, and no per-task report was generated.
+
 **Workflow reflection at this stage:** AI helped turn the selected stack and assessment requirements into a repeatable development setup. The infrastructure check verifies Django's existing database behavior; it is not being presented as a feature Red/Green cycle. Feature TDD evidence will come from writing a failing test before each implementation and preserving the subsequent passing implementation in Git. This section will be updated as later modules are built and checked; it does not claim a completed application or a personal review that has not happened.
 
 The required conversation exports in `prompts/` must preserve the actual assessment history available at each export, rather than an edited account of it.
@@ -204,4 +213,4 @@ Use case: photorealistic-natural. Asset type: landscape editorial photograph for
 
 ## Next small step
 
-Review and run the failing registration tests first. When the user requests the Green step, implement the smallest passing registration API, followed by the English-only purple registration page with its own tests. Login/JWT, events, search, booking and cancellation remain separate later steps.
+When requested, write frontend tests for the English-only purple registration page, then connect its four-field form to the implemented registration API. Login/JWT, events, search, booking and cancellation remain separate later steps.

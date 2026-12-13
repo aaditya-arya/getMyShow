@@ -1,3 +1,9 @@
-"""No product endpoints are registered during setup."""
+"""API routes for implemented modules."""
 
-urlpatterns = []
+from django.urls import path
+
+from accounts.views import RegisterView
+
+urlpatterns = [
+    path("api/auth/register", RegisterView.as_view(), name="register"),
+]
