@@ -53,6 +53,8 @@ def main():
         ("django-check", [PYTHON, "manage.py", "check"], ROOT / "backend"),
         ("migration-consistency", [PYTHON, "manage.py", "makemigrations", "--check", "--dry-run"], ROOT / "backend"),
         ("applied-migrations", [PYTHON, "manage.py", "migrate", "--check"], ROOT / "backend"),
+        ("production-settings", [PYTHON, str(ROOT / "scripts/check_production.py")], ROOT),
+        ("frontend-typecheck", [*NPM, "run", "typecheck"], ROOT / "frontend"),
         ("frontend-build", [*NPM, "run", "build"], ROOT / "frontend"),
         ("frontend-lint", [*NPM, "run", "lint"], ROOT / "frontend"),
         ("frontend-tests", [*NPM, "run", "test:coverage", "--", "--reporter=default", "--reporter=junit", "--outputFile=../reports/final/frontend-junit.xml"], ROOT / "frontend"),

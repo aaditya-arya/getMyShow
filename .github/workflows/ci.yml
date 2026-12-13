@@ -1,0 +1,77 @@
+name: Local application checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: event_booking
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Disposable runner/service credentials, never production credentials.
+      DJANGO_SECRET_KEY: ci-only-disposable-key-0123456789-ABCDEFGHIJKLMNOPQRSTUVWXYZ
+      DJANGO_DEBUG: 'false'
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+      POSTGRES_DB: event_booking
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ci-only-password
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: '5432'
+      GETMYSHOW_BROWSER_CHANNEL: chromium
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install backend and browser verification dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r backend/requirements-browser.txt -r backend/requirements-production.txt
+          .venv/bin/python -m playwright install --with-deps chromium
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: frontend
+      - name: Apply migrations to disposable development database
+        run: .venv/bin/python backend/manage.py migrate --noinput
+      - name: Run full verification, type checking, build and production checks
+        run: .venv/bin/python scripts/verify.py
+      - name: Upload actual results and screenshots
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: verification-${{ github.sha }}
+          path: |
+            reports/final/
+            docs/screenshots/
+          if-no-files-found: warn
+          retention-days: 14
