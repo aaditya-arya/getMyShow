@@ -3,7 +3,7 @@
 ## Scope and approach
 
 - Build a simple event ticket booking system, one module at a time.
-- Implement only the module explicitly requested by the user. Registration and login/JWT backend APIs are implemented. The current request authorizes completing, reviewing and pushing the login Green step, then stopping before event management. Frontend forms and other modules remain separate later steps unless requested.
+- Implement only the module explicitly requested by the user. Registration and login/JWT backend APIs are implemented. The current request authorizes the complete event management/search TDD cycle, migrations, regression checks and Red/Green pushes, then stopping before booking or frontend development. Frontend forms and other modules remain separate later steps unless requested.
 - All user-facing page text must be English. The future registration page must match the purple/lavender site aesthetic and contain only full name, email, password and confirm password; do not copy the reference image's non-English text or social-login options.
 - Registration must enforce unique email addresses (including case variants), validate the four inputs, use Django's password hashing, and create normal customers. Public callers cannot grant themselves staff/superuser/admin privileges.
 - Login contract: `POST /api/auth/login` takes email/password; success returns `access` (a signed JWT) and `user` with ID, full name, email and role. Email lookup is case-insensitive. Missing/empty inputs return 400. Wrong credentials, unknown emails and inactive users return the same generic 401 error. JWT requests use `Authorization: Bearer <access>`.

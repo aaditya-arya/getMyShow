@@ -2,7 +2,7 @@
 
 A simple event ticket booking system for the Incubyte TDD assessment, built one module at a time.
 
-**Current stage: login and JWT authentication (Green).** All 38 backend tests pass: 17 registration cases, 20 login/JWT cases and database isolation. Login accepts email/password and returns an access JWT with user details. Protected APIs use JWT authentication by default, with customer/admin permission checks enforced on the backend. Frontend forms and event management have not been implemented; the entry page's buttons still show availability panels.
+**Current stage: event management/search tests (Red).** All 38 backend tests pass: 17 registration cases, 20 login/JWT cases and database isolation. Login accepts email/password and returns an access JWT with user details. Protected APIs use JWT authentication by default, with customer/admin permission checks enforced on the backend. Event management/search tests now define the next module; its model and endpoints are not implemented yet. Frontend forms have not been implemented; the entry page's buttons still show availability panels.
 
 ## Stack
 
@@ -234,6 +234,8 @@ This is an interactive Codex CLI command, not a PowerShell command. Desktop expo
 
 **Login implementation:** After I requested the Green step, Codex added email/password login using Django authentication, issued access tokens using Simple JWT, and enabled JWT authentication and protected-by-default APIs. It ran all 38 backend cases successfully without changing any test files, reviewed the implementation, and checked Django configuration and migrations. No frontend forms, event management, refresh/logout endpoints or per-task reports were added.
 
+**Event management tests:** Codex wrote event API, permission, validation, seat-addition and search tests before implementation, including persistence and invalid-request checks. Existing tests and the unrelated local registration-test edit are preserved.
+
 **Workflow reflection at this stage:** AI helped turn the selected stack and assessment requirements into a repeatable development setup. The infrastructure check verifies Django's existing database behavior; it is not being presented as a feature Red/Green cycle. Feature TDD evidence will come from writing a failing test before each implementation and preserving the subsequent passing implementation in Git. This section will be updated as later modules are built and checked; it does not claim a completed application or a personal review that has not happened.
 
 The required conversation exports in `prompts/` must preserve the actual assessment history available at each export, rather than an edited account of it.
@@ -260,4 +262,34 @@ Use case: photorealistic-natural. Asset type: landscape editorial photograph for
 
 ## Next small step
 
-Registration and login backend modules are complete for the agreed test cases. Stop before event management as requested. Frontend registration/login forms, events, search, booking and cancellation await the user's next module choice.
+Implement the event management/search contract below and migrate its table, then stop before booking and frontend development.
+
+
+## Event management/search: Red contract
+
+`tests/test_events.py` defines real JWT-protected event APIs against PostgreSQL.
+The endpoints follow the assessment: `POST /api/events`, `GET /api/events`,
+`GET /api/events/search`, `PUT /api/events/<id>`, `DELETE /api/events/<id>` and
+`POST /api/events/<id>/add-seats` with `{"seats": 50}`. Writes require a staff
+admin; reads require authentication. Event fields are `id` (server-generated),
+`event_code` (unique), `name`, `venue`, `category`, `date_time` (ISO datetime),
+`ticket_price` (decimal with two places) and `available_seats` (nonnegative JSON integer).
+Free events and zero available seats are valid; seat additions must be positive
+JSON integers. Rejected requests must preserve existing data.
+
+List and search return upcoming events ordered by start time then ID. Search
+parameters are `name` and `venue` (case-insensitive contains), `category`
+(case-insensitive exact match), `date_from`, `date_to` (inclusive ISO calendar
+dates in Asia/Kolkata), and `min_price`, `max_price` (inclusive decimal bounds).
+Filters combine with AND. Malformed values and reversed ranges return field
+validation errors. No booking or frontend work is included.
+
+Run from `backend`:
+
+```powershell
+..\.venv\Scripts\python.exe -m pytest tests/test_events.py -v --tb=short
+```
+
+These tests are written before the event app, table, migration and endpoints.
+The Red run produced **76 failed event cases and 38 passing existing cases**.
+Failures reflect the missing event routes/model. This is recorded before implementation.
