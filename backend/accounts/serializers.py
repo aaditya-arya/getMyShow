@@ -1,12 +1,14 @@
-"""Validate public registration and create a normal Django user."""
+"""Validate account registration and email/password login."""
 
 from uuid import uuid4
 
-from django.contrib.auth import get_user_model
+from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
+from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.validators import UniqueValidator
+from rest_framework_simplejwt.tokens import AccessToken
 
 User = get_user_model()
 
@@ -58,3 +60,34 @@ class RegistrationSerializer(serializers.ModelSerializer):
             is_superuser=False,
             **validated_data,
         )
+
+
+class LoginSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=254)
+    password = serializers.CharField(write_only=True, trim_whitespace=False)
+
+    def validate(self, attrs):
+        try:
+            account = User.objects.get(email__iexact=attrs["email"])
+        except (User.DoesNotExist, User.MultipleObjectsReturned) as error:
+            # Match Django's dummy password check for an unknown account.
+            User().set_password(attrs["password"])
+            raise AuthenticationFailed("Invalid email or password.") from error
+
+        user = authenticate(
+            request=self.context.get("request"),
+            username=account.get_username(),
+            password=attrs["password"],
+        )
+        if user is None or not user.is_active:
+            raise AuthenticationFailed("Invalid email or password.")
+
+        return {
+            "access": str(AccessToken.for_user(user)),
+            "user": {
+                "id": user.pk,
+                "full_name": user.get_full_name(),
+                "email": user.email,
+                "role": "admin" if user.is_staff else "customer",
+            },
+        }
