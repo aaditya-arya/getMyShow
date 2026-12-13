@@ -339,3 +339,5 @@ booking model or frontend changes.
 Codex wrote and ran 20 booking cases before implementation: all 20 failed because the booking app/routes are missing. They cover quantities, seat conservation, original prices, ownership, transaction rollback and concurrent PostgreSQL requests. The user authorized completing booking, cancellation and the connected frontend in this session.
 
 Booking Green: all 134 backend cases passed unchanged. Codex implemented atomic booking with event row locks, original-price totals, owner-scoped booking lists and protected event deletion. Admin inventory writes now acquire the same event lock. Cancellation remains a separate test-first step.
+
+Cancellation Red: 7 failures and 2 already-passing non-disclosure/missing-resource checks, before the cancellation endpoint exists. Codex wrote restoration, ownership, start-time, repeat request, concurrent cancellation and rollback tests.
