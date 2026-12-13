@@ -57,7 +57,7 @@ def test_even_admin_cannot_cancel_another_users_booking(customer, admin_user, bo
 def test_cannot_cancel_after_event_start(customer, booking_event):
     booking = reserve(customer, booking_event)
     booking_event.date_time = timezone.now() - timedelta(seconds=1)
-    booking_event.save()
+    booking_event.save(update_fields=["date_time"])
     response = signed_client(customer).post(f"/api/bookings/{booking['id']}/cancel")
     assert response.status_code == 400
     booking_event.refresh_from_db()
